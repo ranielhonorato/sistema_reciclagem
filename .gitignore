@@ -64,15 +64,7 @@ hs_err_pid*
 # ==================================
 # SEGURANÇA E CREDENCIAIS (Essencial!)
 # ==================================
-<<<<<<< HEAD
-*.env
-*.properties.local
-src/main/resources/application-local.properties
-database.properties
-=======
 database.properties
 *.env
 *.properties.local
 src/main/resources/application-local.properties
-config/
->>>>>>> 8371829626b177538399fe1c184f5ae520e4b9cb

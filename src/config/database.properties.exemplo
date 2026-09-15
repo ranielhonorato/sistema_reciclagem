@@ -1,0 +1,3 @@
+db.url= INSIRA A URL DO BANCO AQUI (sem aspas apenas o dado limpo ex: db.url=maestro)
+db.user= INSIRA O USUARIO DO BANCO AQUI
+db.password= INSIRA A SENHA DO BANCO AQUI 

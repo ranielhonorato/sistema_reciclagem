@@ -10,7 +10,6 @@ public class Endereco {
     }
 
     public Endereco(String rua, String bairro, String cep) {
-        this.idEndereco = idEndereco;
         this.rua = rua;
         this.bairro = bairro;
         this.cep = cep;

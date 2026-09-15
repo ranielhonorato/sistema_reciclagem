@@ -1,16 +1,19 @@
 package conexao;
 
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+import com.sun.tools.javac.Main;
+
+
 public class ConexaoBanco {
 
     public static Connection obterConexao() {
-        try (FileInputStream acessoDB = new FileInputStream("config/database.properties")){
+        try (InputStream acessoDB = Main.class.getClassLoader().getResourceAsStream("config/database.properties")){
 
             Properties propriedasUsuario = new Properties(); 
             propriedasUsuario.load(acessoDB);

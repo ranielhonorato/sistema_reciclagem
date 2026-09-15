@@ -6,11 +6,7 @@ public class Cliente {
     private String cpf;
     private String telefone;
     private Endereco endereco;
-<<<<<<< HEAD
     
-=======
-
->>>>>>> 8371829626b177538399fe1c184f5ae520e4b9cb
     public Cliente() {
     }
 
@@ -49,19 +45,11 @@ public class Cliente {
         this.telefone = telefone;
     }
 
-<<<<<<< HEAD
     public Endereco getEndereco() {
         return endereco;
     }
 
     public void setEndereco(Endereco endereco) {
-=======
-    public String getEndereco() {
-        return endereco;
-    }
-
-    public void setEndereco(String endereco) {
->>>>>>> 8371829626b177538399fe1c184f5ae520e4b9cb
         this.endereco = endereco;
     }
 

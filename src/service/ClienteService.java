@@ -14,10 +14,6 @@ public class ClienteService {
             throw new IllegalArgumentException("O cpf não pode estar vazio!");
         }
 
-        if (cliente.getEndereco() == null || cliente.getEndereco().trim().isEmpty()) {
-            throw new IllegalArgumentException("O endereço não pode estar vazio!");
-        }
-
         return "Cadastro concluído";
     }
 

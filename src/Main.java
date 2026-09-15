@@ -14,7 +14,11 @@ public class Main {
 
         ClienteService clienteService = new ClienteService();
 
-        System.out.println(ConexaoBanco.obterConexao());
+        if (ConexaoBanco.obterConexao() != null) {
+            System.out.println("Banco de dados conectado com sucesso! ");
+        } else {
+            System.out.println("Erro na conexão com o banco de dados");
+        }
 
         boolean controlador = true;
         while (controlador) {

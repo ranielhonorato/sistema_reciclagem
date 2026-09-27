@@ -1,28 +1,19 @@
 package entities;
 
-public class Cliente {
-    private int id;
+public abstract class Pessoa {
     private String nome;
-    private String cpf;
     private String telefone;
+    private String email;
     private Endereco endereco;
-    
-    public Cliente() {
+
+    public Pessoa() {
     }
 
-    public Cliente(String nome, String cpf, String telefone, Endereco endereco) {
+    public Pessoa(String nome, String telefone, String email, Endereco endereco) {
         this.nome = nome;
-        this.cpf = cpf;
         this.telefone = telefone;
+        this.email = email;
         this.endereco = endereco;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id){
-        this.id = id;
     }
 
     public String getNome() {
@@ -33,16 +24,20 @@ public class Cliente {
         this.nome = nome;
     }
 
-    public String getCpf() {
-        return cpf;
-    }
-
     public String getTelefone() {
         return telefone;
     }
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public Endereco getEndereco() {
@@ -52,5 +47,4 @@ public class Cliente {
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
     }
-
 }

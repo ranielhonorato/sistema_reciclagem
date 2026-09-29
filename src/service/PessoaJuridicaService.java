@@ -2,7 +2,7 @@ package service;
 
 import entities.PessoaFisica;
 
-public class PessoaFisicaService {
+public class PessoaJuridicaService {
 
     public void validarFormulario(PessoaFisica pessoaFisica) {
         validarNome(pessoaFisica.getNome());

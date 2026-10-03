@@ -1,6 +1,10 @@
 package entities;
 
+import enums.TipoPessoa;
+
 public abstract class Pessoa {
+    private int idPessoa;
+    private TipoPessoa tipoPessoa;
     private String nome;
     private String telefone;
     private String email;
@@ -9,11 +13,28 @@ public abstract class Pessoa {
     public Pessoa() {
     }
 
-    public Pessoa(String nome, String telefone, String email, Endereco endereco) {
+    // construtor sem endereco para testes
+    public Pessoa(TipoPessoa tipoPessoa, String nome, String telefone, String email) {
+        this.tipoPessoa = tipoPessoa;
+        this.nome = nome;
+        this.telefone = telefone;
+        this.email = email;
+    }
+
+    public Pessoa(TipoPessoa tipoPessoa, String nome, String telefone, String email, Endereco endereco) {
+        this.tipoPessoa = tipoPessoa;
         this.nome = nome;
         this.telefone = telefone;
         this.email = email;
         this.endereco = endereco;
+    }
+
+    public TipoPessoa getTipoPessoa() {
+        return tipoPessoa;
+    }
+
+    public void setTipoPessoa(TipoPessoa tipoPessoa) {
+        this.tipoPessoa = tipoPessoa;
     }
 
     public String getNome() {

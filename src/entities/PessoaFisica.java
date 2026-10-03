@@ -1,22 +1,25 @@
 package entities;
 
-public class PessoaFisica extends Pessoa{
-    private int idPessoaFisica;
+import enums.TipoPessoa;
+
+public class PessoaFisica extends Pessoa {
     private String cpf;
 
     public PessoaFisica() {
     }
 
-    public PessoaFisica(String nome, String cpf, String telefone, String email, Endereco endereco) {
-        super(nome, telefone, email, endereco);
+    // Construtor sem endereco para testes
+    public PessoaFisica(TipoPessoa tipoPessoa, String nome, String cpf, String telefone, String email) {
+        super(tipoPessoa, nome, telefone, email);
         this.cpf = cpf;
     }
 
-    public int getIdPessoaFisica() {
-        return idPessoaFisica;
+    public PessoaFisica(TipoPessoa tipoPessoa, String nome, String cpf, String telefone, String email, Endereco endereco) {
+        super(tipoPessoa, nome, telefone, email, endereco);
+        this.cpf = cpf;
     }
 
-    public String getCpf(){
+    public String getCpf() {
         return cpf;
     }
 

@@ -1,18 +1,22 @@
 package entities;
 
+import enums.TipoPessoa;
+
 public class PessoaJuridica extends Pessoa {
-    private  int idPessoaJuridica;
     private String cnpj;
 
-    public PessoaJuridica(){}
+    public PessoaJuridica() {
+    }
 
-    public PessoaJuridica(String nome, String cnpj, String telefone, String email, Endereco endereco){
-        super(nome, telefone, email, endereco);
+    // construtor sem endereco para testes
+    public PessoaJuridica(TipoPessoa tipoPessoa, String nome, String cnpj, String telefone, String email){
+        super(tipoPessoa,nome,telefone,email);
         this.cnpj = cnpj;
     }
 
-    public int getIdPessoaJuridica() {
-        return idPessoaJuridica;
+    public PessoaJuridica(TipoPessoa tipoPessoa, String nome, String cnpj, String telefone, String email, Endereco endereco) {
+        super(tipoPessoa, nome, telefone, email, endereco);
+        this.cnpj = cnpj;
     }
 
     public String getCnpj() {

@@ -13,9 +13,9 @@ import com.sun.tools.javac.Main;
 public class ConexaoBanco {
 
     public static Connection obterConexao() {
-        try (InputStream acessoDB = Main.class.getClassLoader().getResourceAsStream("config/database.properties")){
+        try (InputStream acessoDB = Main.class.getClassLoader().getResourceAsStream("config/database.properties")) {
 
-            Properties propriedasUsuario = new Properties(); 
+            Properties propriedasUsuario = new Properties();
             propriedasUsuario.load(acessoDB);
 
             String url = propriedasUsuario.getProperty("db.url");
@@ -23,11 +23,12 @@ public class ConexaoBanco {
             String senha = propriedasUsuario.getProperty("db.password");
 
             return DriverManager.getConnection(url, usario, senha);
- 
-        }catch (SQLException e){ 
+
+
+        } catch (SQLException e) {
             System.out.println("Erro de arquivo: " + e.getMessage());
             return null;
-         }catch (IOException e) {
+        } catch (IOException e) {
             System.out.println("Erro de banco de dados:: " + e.getMessage());
             return null;
         }

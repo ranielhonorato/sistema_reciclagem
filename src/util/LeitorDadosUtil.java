@@ -2,6 +2,7 @@ package util;
 
 import entities.Endereco;
 import entities.Telefone;
+import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 
@@ -11,6 +12,7 @@ public class LeitorDadosUtil {
     public static Scanner sc = new Scanner(System.in);
     private static final PessoaFisicaService pessoaFisicaService = new PessoaFisicaService();
     private static final PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService();
+    private static final EnderecoService enderecoService = new EnderecoService();
 
     public static String lerNome() {
         String nome;
@@ -94,14 +96,24 @@ public class LeitorDadosUtil {
         String nomeRua;
         String nomeBairro;
         String numeroCep;
+        while (true) {
+            try {
+                System.out.print("Nome da rua: ");
+                nomeRua = sc.nextLine();
+                enderecoService.validarNomeRua(nomeRua);
 
-        System.out.print("Nome da rua: ");
-        nomeRua = sc.nextLine();
-        System.out.print("Nome do bairro: ");
-        nomeBairro = sc.nextLine();
-        System.out.print("Número do CEP:");
-        numeroCep = sc.nextLine();
+                System.out.print("Nome do bairro: ");
+                nomeBairro = sc.nextLine();
+                enderecoService.validarBairro(nomeBairro);
 
+                System.out.print("Número do CEP:");
+                numeroCep = sc.nextLine();
+                enderecoService.validarCep(numeroCep);
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erro: " + e.getMessage());
+            }
+        }
         return new Endereco(nomeRua, nomeBairro, numeroCep);
     }
 }

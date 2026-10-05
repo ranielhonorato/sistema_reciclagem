@@ -1,11 +1,10 @@
 package service;
 
 import entities.PessoaJuridica;
-import repository.PessoaRepository;
-import util.ValidadorClienteUtil;
+import repository.PessoaJuridicaRepository;
 
 public class PessoaJuridicaService {
-    private final PessoaRepository pessoaRepository = new PessoaRepository();
+    private final PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository();
 
     public void validarCnpj(String cnpj) {
         if (cnpj == null) {
@@ -22,6 +21,6 @@ public class PessoaJuridicaService {
     }
 
     public void salvarPessoaJuridica(PessoaJuridica pessoaJuridica) {
-        pessoaRepository.inserirCliente(pessoaJuridica);
+        pessoaJuridicaRepository.inserirCliente(pessoaJuridica);
     }
 }

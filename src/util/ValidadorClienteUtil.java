@@ -18,7 +18,7 @@ public class ValidadorClienteUtil {
 
     public static void validarEmail(String email) {
         String emailLimpo = email.trim();
-        if (!emailLimpo.matches("^[a-zA-Z0-9.+-_%]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
+        if (!emailLimpo.matches("^[a-zA-Z0-9.+_%-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
             throw new IllegalArgumentException("Email inválido, digite um formato valido ex: exemplo@email.com");
         }
     }

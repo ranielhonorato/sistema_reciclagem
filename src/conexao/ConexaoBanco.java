@@ -7,13 +7,10 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-import com.sun.tools.javac.Main;
-
-
 public class ConexaoBanco {
 
     public static Connection obterConexao() {
-        try (InputStream acessoDB = Main.class.getClassLoader().getResourceAsStream("config/database.properties")) {
+        try (InputStream acessoDB = ConexaoBanco.class.getClassLoader().getResourceAsStream("config/database.properties")) {
 
             Properties propriedasUsuario = new Properties();
             propriedasUsuario.load(acessoDB);
@@ -26,10 +23,10 @@ public class ConexaoBanco {
 
 
         } catch (SQLException e) {
-            System.out.println("Erro de arquivo: " + e.getMessage());
+            System.out.println("Erro de banco de dados: " + e.getMessage());
             return null;
         } catch (IOException e) {
-            System.out.println("Erro de banco de dados:: " + e.getMessage());
+            System.out.println("Erro de arquivo: " + e.getMessage());
             return null;
         }
     }

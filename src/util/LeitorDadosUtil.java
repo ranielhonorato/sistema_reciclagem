@@ -1,15 +1,16 @@
 package util;
 
 import entities.Endereco;
+import entities.Telefone;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 
 import java.util.Scanner;
 
 public class LeitorDadosUtil {
-    private static Scanner sc = new Scanner(System.in);
-    private static PessoaFisicaService pessoaFisicaService = new PessoaFisicaService();
-    private static PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService();
+    public static Scanner sc = new Scanner(System.in);
+    private static final PessoaFisicaService pessoaFisicaService = new PessoaFisicaService();
+    private static final PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService();
 
     public static String lerNome() {
         String nome;
@@ -26,21 +27,20 @@ public class LeitorDadosUtil {
         return nome;
     }
 
-    public static String lerTelefone() {
-        String telefone;
+    public static Telefone lerTelefone() {
+        String numeroTelefone;
 
         while (true) {
             System.out.print("Digite o número de telefone: ");
-            telefone = sc.nextLine();
+            numeroTelefone = sc.nextLine();
             try {
-                ValidadorClienteUtil.validarTelefone(telefone);
+                ValidadorClienteUtil.validarTelefone(numeroTelefone);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
             }
         }
-
-        return telefone;
+        return new Telefone(numeroTelefone);
     }
 
     public static String lerEmail() {
@@ -74,23 +74,18 @@ public class LeitorDadosUtil {
         return cpf;
     }
 
-    public static String lerCpnj() {
-        String cnpj = "";
-        try {
-            while (true) {
-                System.out.print("Digite apenas os numeros do seu CNPJ: ");
-                cnpj = sc.nextLine();
+    public static String lerCnpj() {
+        String cnpj;
+        while (true) {
+            System.out.print("Digite apenas os numeros do seu CNPJ: ");
+            cnpj = sc.nextLine();
 
-                try {
-                    pessoaJuridicaService.validarCnpj(cnpj);
-                    break;
-                } catch (IllegalArgumentException e) {
-                    System.out.println(e.getMessage());
-                }
+            try {
+                pessoaJuridicaService.validarCnpj(cnpj);
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
-
-        } catch (Exception e) {
-            System.out.println("Erro: " + e.getMessage());
         }
         return cnpj;
     }
@@ -107,9 +102,7 @@ public class LeitorDadosUtil {
         System.out.print("Número do CEP:");
         numeroCep = sc.nextLine();
 
-        Endereco endereco = new Endereco(nomeRua, nomeBairro, numeroCep);
-
-        return endereco;
+        return new Endereco(nomeRua, nomeBairro, numeroCep);
     }
 }
 

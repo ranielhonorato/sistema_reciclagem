@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.sql.Types;
 
 public class EnderecoRepository {
-    private Endereco endereco = new Endereco();
 
     public void inserirEndereco(Endereco endereco, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) throws SQLException {
 
@@ -24,6 +23,7 @@ public class EnderecoRepository {
             } else {
                 stm.setNull(4, Types.INTEGER);
             }
+
             if (idPessoaJuridica != null) {
                 stm.setInt(5, idPessoaJuridica);
             } else {

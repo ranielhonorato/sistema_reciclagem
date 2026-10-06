@@ -6,8 +6,13 @@ import entities.PessoaFisica;
 import java.sql.*;
 
 public class PessoaFisicaRepository {
-    private TelefoneRepository telefoneRepository = new TelefoneRepository();
-    private EnderecoRepository enderecoRepository = new EnderecoRepository();
+    private final TelefoneRepository telefoneRepository;
+    private final EnderecoRepository enderecoRepository;
+
+    public PessoaFisicaRepository(TelefoneRepository telefoneRepository, EnderecoRepository enderecoRepository){
+        this.telefoneRepository = telefoneRepository;
+        this.enderecoRepository = enderecoRepository;
+    }
 
     public void inserirCliente(PessoaFisica pf) {
         String sql = "insert into db_sistema_reciclagem.tb_pessoa_fisica (nome, email,cpf) values (?,?,?)";
@@ -31,9 +36,9 @@ public class PessoaFisicaRepository {
 
                 telefoneRepository.inserirTelefoneCliente(pf.getTelefone(), idGerado, null, conexao);
                 enderecoRepository.inserirEndereco(pf.getEndereco(), idGerado, null, conexao);
-
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
+
             } catch (SQLException e) {
 
                 try {

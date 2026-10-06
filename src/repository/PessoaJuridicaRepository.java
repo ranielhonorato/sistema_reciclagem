@@ -6,13 +6,19 @@ import entities.PessoaJuridica;
 import java.sql.*;
 
 public class PessoaJuridicaRepository {
-    private TelefoneRepository telefoneRepository = new TelefoneRepository();
-    private EnderecoRepository enderecoRepository = new EnderecoRepository();
+    private final TelefoneRepository telefoneRepository;
+    private final EnderecoRepository enderecoRepository;
+
+    public PessoaJuridicaRepository(TelefoneRepository telefoneRepository, EnderecoRepository enderecoRepository){
+        this.telefoneRepository = telefoneRepository;
+        this.enderecoRepository = enderecoRepository;
+    }
 
     public void inserirCliente(PessoaJuridica pj) {
         String sql = "insert into db_sistema_reciclagem.tb_pessoa_juridica (nome, email,cnpj) values (?,?,?)";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
+            assert conexao != null;
             conexao.setAutoCommit(false);
 
             try (PreparedStatement stm = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -30,10 +36,9 @@ public class PessoaJuridicaRepository {
 
                 telefoneRepository.inserirTelefoneCliente(pj.getTelefone(), null, idGerado, conexao);
                 enderecoRepository.inserirEndereco(pj.getEndereco(), null, idGerado, conexao);
-
                 conexao.commit();
-
                 System.out.println("Cliente salvo com sucesso!");
+
             } catch (SQLException e) {
                 conexao.rollback();
                 System.out.println("Erro ao salvar, processo desfeito: " + e.getMessage());

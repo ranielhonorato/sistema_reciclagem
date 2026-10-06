@@ -2,9 +2,15 @@ import entities.Endereco;
 import entities.PessoaFisica;
 import entities.PessoaJuridica;
 import entities.Telefone;
+import repository.EnderecoRepository;
+import repository.PessoaFisicaRepository;
+import repository.PessoaJuridicaRepository;
+import repository.TelefoneRepository;
+import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 import util.LeitorDadosUtil;
+import util.ValidadorClienteUtil;
 
 import static util.LeitorDadosUtil.sc;
 
@@ -12,8 +18,14 @@ import static util.LeitorDadosUtil.sc;
 public class Main {
     public static void main(String[] args) {
 
-        PessoaFisicaService pessoaFisicaService = new PessoaFisicaService();
-        PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService();
+        TelefoneRepository telefoneRepository = new TelefoneRepository();
+        EnderecoRepository enderecoRepository = new EnderecoRepository();
+        PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefoneRepository, enderecoRepository);
+        PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository(telefoneRepository, enderecoRepository);
+        PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
+        PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
+        LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil(pessoaFisicaService, pessoaJuridicaService, new EnderecoService(), new ValidadorClienteUtil());
+
         Telefone telefone;
         Endereco endereco;
 
@@ -60,18 +72,18 @@ public class Main {
                     }
 
                     System.out.println("\n========== INICIANDO CADASTRO DO CLIENTE ==========");
-                    nome = LeitorDadosUtil.lerNome();
-                    telefone = LeitorDadosUtil.lerTelefone();
-                    email = LeitorDadosUtil.lerEmail();
+                    nome = leitorDadosUtil.lerNome();
+                    telefone = leitorDadosUtil.lerTelefone();
+                    email = leitorDadosUtil.lerEmail();
 
                     if (tipoCliente == 1) {
-                        cpf = LeitorDadosUtil.lerCpf();
+                        cpf = leitorDadosUtil.lerCpf();
                     } else {
-                        cnpj = LeitorDadosUtil.lerCnpj();
+                        cnpj = leitorDadosUtil.lerCnpj();
                     }
 
                     System.out.println("\n========== CADASTRO ENDEREÇO DO CLIENTE ==========");
-                    endereco = LeitorDadosUtil.lerEndereco();
+                    endereco = leitorDadosUtil.lerEndereco();
 
                     if (tipoCliente == 1) {
                         PessoaFisica pessoaFisica = new PessoaFisica(nome, cpf, telefone, email, endereco);
@@ -83,10 +95,9 @@ public class Main {
                 }
             } while (opcao != 0);
             break;
-        } catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             System.out.println("Opção inválida, tente novamente.");
-        }
-        catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
             System.out.println("Erro: " + e.getMessage());
         }
         sc.close();

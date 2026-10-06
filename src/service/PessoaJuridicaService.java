@@ -1,10 +1,15 @@
 package service;
 
 import entities.PessoaJuridica;
+import repository.PessoaFisicaRepository;
 import repository.PessoaJuridicaRepository;
 
 public class PessoaJuridicaService {
-    private final PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository();
+    private final PessoaJuridicaRepository pessoaJuridicaRepository;
+
+    public PessoaJuridicaService(PessoaJuridicaRepository pessoaJuridicaRepository){
+        this.pessoaJuridicaRepository = pessoaJuridicaRepository;
+    }
 
     public void validarCnpj(String cnpj) {
         if (cnpj == null) {
@@ -16,7 +21,7 @@ public class PessoaJuridicaService {
 
         String cnpjLimpo = cnpj.trim();
         if (!cnpjLimpo.trim().matches("^[0-9]{14}$")) {
-            throw new IllegalArgumentException("CNPJ inválido, digite os 11 digitos do CNPJ sem pontos ou traços!");
+            throw new IllegalArgumentException("CNPJ inválido, digite os 14 digitos do CNPJ sem pontos ou traços!");
         }
     }
 

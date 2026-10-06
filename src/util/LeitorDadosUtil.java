@@ -10,17 +10,25 @@ import java.util.Scanner;
 
 public class LeitorDadosUtil {
     public static Scanner sc = new Scanner(System.in);
-    private static final PessoaFisicaService pessoaFisicaService = new PessoaFisicaService();
-    private static final PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService();
-    private static final EnderecoService enderecoService = new EnderecoService();
+    private final PessoaFisicaService pessoaFisicaService;
+    private final PessoaJuridicaService pessoaJuridicaService;
+    private final EnderecoService enderecoService;
+    private final ValidadorClienteUtil validadorClienteUtil;
 
-    public static String lerNome() {
+    public LeitorDadosUtil(PessoaFisicaService pessoaFisicaService, PessoaJuridicaService pessoaJuridicaService, EnderecoService enderecoService, ValidadorClienteUtil validadorClienteUtil) {
+        this.pessoaFisicaService = pessoaFisicaService;
+        this.pessoaJuridicaService = pessoaJuridicaService;
+        this.enderecoService = enderecoService;
+        this.validadorClienteUtil = validadorClienteUtil;
+    }
+
+    public String lerNome() {
         String nome;
         while (true) {
             System.out.print("Digite o nome do cliente: ");
             nome = sc.nextLine();
             try {
-                ValidadorClienteUtil.validarNome(nome);
+                validadorClienteUtil.validarNome(nome);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -29,14 +37,14 @@ public class LeitorDadosUtil {
         return nome;
     }
 
-    public static Telefone lerTelefone() {
+    public Telefone lerTelefone() {
         String numeroTelefone;
 
         while (true) {
             System.out.print("Digite o número de telefone: ");
             numeroTelefone = sc.nextLine();
             try {
-                ValidadorClienteUtil.validarTelefone(numeroTelefone);
+                validadorClienteUtil.validarTelefone(numeroTelefone);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -45,13 +53,13 @@ public class LeitorDadosUtil {
         return new Telefone(numeroTelefone);
     }
 
-    public static String lerEmail() {
+    public String lerEmail() {
         String email;
         while (true) {
             System.out.print("Digite o seu e-mail: ");
             email = sc.nextLine();
             try {
-                ValidadorClienteUtil.validarEmail(email);
+                validadorClienteUtil.validarEmail(email);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -60,7 +68,7 @@ public class LeitorDadosUtil {
         return email;
     }
 
-    public static String lerCpf() {
+    public String lerCpf() {
         String cpf;
         while (true) {
             System.out.print("Digite apenas os numeros do seu CPF: ");
@@ -76,7 +84,7 @@ public class LeitorDadosUtil {
         return cpf;
     }
 
-    public static String lerCnpj() {
+    public String lerCnpj() {
         String cnpj;
         while (true) {
             System.out.print("Digite apenas os numeros do seu CNPJ: ");
@@ -92,7 +100,7 @@ public class LeitorDadosUtil {
         return cnpj;
     }
 
-    public static Endereco lerEndereco() {
+    public Endereco lerEndereco() {
         String nomeRua;
         String nomeBairro;
         String numeroCep;

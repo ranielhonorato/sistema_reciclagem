@@ -4,7 +4,11 @@ import entities.PessoaFisica;
 import repository.PessoaFisicaRepository;
 
 public class PessoaFisicaService {
-    private final PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository();
+    private final PessoaFisicaRepository pessoaFisicaRepository;
+
+    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository) {
+        this.pessoaFisicaRepository = pessoaFisicaRepository;
+    }
 
     public void validarCpf(String cpf) {
         if (cpf == null) {

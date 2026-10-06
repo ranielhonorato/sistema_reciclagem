@@ -2,7 +2,7 @@ package util;
 
 public class ValidadorClienteUtil {
    
-    public static void validarNome(String nome) {
+    public void validarNome(String nome) {
         if (nome == null) {
             throw new IllegalArgumentException("O nome não pode ser nulo!");
         }
@@ -16,14 +16,14 @@ public class ValidadorClienteUtil {
         }
     }
 
-    public static void validarEmail(String email) {
+    public void validarEmail(String email) {
         String emailLimpo = email.trim();
         if (!emailLimpo.matches("^[a-zA-Z0-9.+_%-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
             throw new IllegalArgumentException("Email inválido, digite um formato valido ex: exemplo@email.com");
         }
     }
 
-    public static void validarTelefone(String telefone){
+    public void validarTelefone(String telefone){
         String telefoneLimpo = telefone.trim();
         if (!telefoneLimpo.matches("[0-9]{11}")){
             throw new IllegalArgumentException("Telefone inválido, digite um numero válido ex: (99) 9 9999-9999");

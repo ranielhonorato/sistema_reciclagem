@@ -106,7 +106,7 @@ public class LeitorDadosUtil {
                 nomeBairro = sc.nextLine();
                 enderecoService.validarBairro(nomeBairro);
 
-                System.out.print("Número do CEP:");
+                System.out.print("Número do CEP: ");
                 numeroCep = sc.nextLine();
                 enderecoService.validarCep(numeroCep);
                 break;

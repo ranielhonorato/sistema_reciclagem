@@ -10,7 +10,7 @@ public class EnderecoService {
             throw new IllegalArgumentException("Erro: O nome da rua não pode ser vazio.");
         }
         String nomeRuaLimpo = nomeRua.trim();
-        if (!nomeRuaLimpo.matches("[a-zA-z ]+")){
+        if (!nomeRuaLimpo.matches("[a-zA-z0-9 ]+")){
             throw new IllegalArgumentException("Erro: O nome da rua possui caracteres inválidos.");
         }
     }
@@ -20,7 +20,7 @@ public class EnderecoService {
             throw new IllegalArgumentException("Erro: O nome do bairro não pode ser vazio.");
         }
         String bairroLimpo = bairro.trim();
-        if (!bairroLimpo.matches("[a-zA-z ]+")){
+        if (!bairroLimpo.matches("[a-zA-z0-9 ]+")){
             throw new IllegalArgumentException("Erro: O nome do bairro possui caracteres inválidos.");
         }
     }

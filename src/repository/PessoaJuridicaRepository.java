@@ -20,7 +20,7 @@ public class PessoaJuridicaRepository {
                 stm.setString(2, pj.getEmail());
                 stm.setString(3, pj.getCnpj());
 
-                stm.execute();
+                stm.executeUpdate();
 
                 ResultSet rs = stm.getGeneratedKeys();
                 int idGerado = 0;
@@ -29,7 +29,7 @@ public class PessoaJuridicaRepository {
                 }
 
                 telefoneRepository.inserirTelefoneCliente(pj.getTelefone(), null, idGerado, conexao);
-                enderecoRepository.inserirEndereco(pj.getEndereco(),null,idGerado,conexao);
+                enderecoRepository.inserirEndereco(pj.getEndereco(), null, idGerado, conexao);
 
                 conexao.commit();
 

@@ -10,7 +10,7 @@ import java.sql.Types;
 public class TelefoneRepository {
     private Telefone telefone = new Telefone();
 
-    public void inserirTelefoneCliente(Telefone telefone, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) {
+    public void inserirTelefoneCliente(Telefone telefone, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) throws SQLException {
 
         String sql = "insert into db_sistema_reciclagem.tb_telefone (numero, id_pessoa_fisica, id_pessoa_juridica) values (?, ?, ?)";
         try (PreparedStatement stm = conexao.prepareStatement(sql)) {
@@ -24,13 +24,12 @@ public class TelefoneRepository {
             }
 
             if (idPessoaJuridica != null) {
-                stm.setInt(2, idPessoaJuridica);
+                stm.setInt(3, idPessoaJuridica);
             } else {
-                stm.setNull(2, Types.INTEGER);
+                stm.setNull(3, Types.INTEGER);
             }
 
-        } catch (SQLException e) {
-            System.out.println("Erro: " + e.getMessage());
+            stm.executeUpdate();
         }
     }
 }

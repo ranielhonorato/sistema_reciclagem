@@ -1,23 +1,34 @@
 package util;
 
 import entities.Endereco;
+import entities.Telefone;
+import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 
 import java.util.Scanner;
 
 public class LeitorDadosUtil {
-    private static Scanner sc = new Scanner(System.in);
-    private static PessoaFisicaService pessoaFisicaService = new PessoaFisicaService();
-    private static PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService();
+    public static Scanner sc = new Scanner(System.in);
+    private final PessoaFisicaService pessoaFisicaService;
+    private final PessoaJuridicaService pessoaJuridicaService;
+    private final EnderecoService enderecoService;
+    private final ValidadorClienteUtil validadorClienteUtil;
 
-    public static String lerNome() {
+    public LeitorDadosUtil(PessoaFisicaService pessoaFisicaService, PessoaJuridicaService pessoaJuridicaService, EnderecoService enderecoService, ValidadorClienteUtil validadorClienteUtil) {
+        this.pessoaFisicaService = pessoaFisicaService;
+        this.pessoaJuridicaService = pessoaJuridicaService;
+        this.enderecoService = enderecoService;
+        this.validadorClienteUtil = validadorClienteUtil;
+    }
+
+    public String lerNome() {
         String nome;
         while (true) {
             System.out.print("Digite o nome do cliente: ");
             nome = sc.nextLine();
             try {
-                ValidadorClienteUtil.validarNome(nome);
+                validadorClienteUtil.validarNome(nome);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -26,30 +37,29 @@ public class LeitorDadosUtil {
         return nome;
     }
 
-    public static String lerTelefone() {
-        String telefone;
+    public Telefone lerTelefone() {
+        String numeroTelefone;
 
         while (true) {
             System.out.print("Digite o número de telefone: ");
-            telefone = sc.nextLine();
+            numeroTelefone = sc.nextLine();
             try {
-                ValidadorClienteUtil.validarTelefone(telefone);
+                validadorClienteUtil.validarTelefone(numeroTelefone);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
             }
         }
-
-        return telefone;
+        return new Telefone(numeroTelefone);
     }
 
-    public static String lerEmail() {
+    public String lerEmail() {
         String email;
         while (true) {
             System.out.print("Digite o seu e-mail: ");
             email = sc.nextLine();
             try {
-                ValidadorClienteUtil.validarEmail(email);
+                validadorClienteUtil.validarEmail(email);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -58,7 +68,7 @@ public class LeitorDadosUtil {
         return email;
     }
 
-    public static String lerCpf() {
+    public String lerCpf() {
         String cpf;
         while (true) {
             System.out.print("Digite apenas os numeros do seu CPF: ");
@@ -74,42 +84,45 @@ public class LeitorDadosUtil {
         return cpf;
     }
 
-    public static String lerCpnj() {
-        String cnpj = "";
-        try {
-            while (true) {
-                System.out.print("Digite apenas os numeros do seu CNPJ: ");
-                cnpj = sc.nextLine();
+    public String lerCnpj() {
+        String cnpj;
+        while (true) {
+            System.out.print("Digite apenas os numeros do seu CNPJ: ");
+            cnpj = sc.nextLine();
 
-                try {
-                    pessoaJuridicaService.validarCnpj(cnpj);
-                    break;
-                } catch (IllegalArgumentException e) {
-                    System.out.println(e.getMessage());
-                }
+            try {
+                pessoaJuridicaService.validarCnpj(cnpj);
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
-
-        } catch (Exception e) {
-            System.out.println("Erro: " + e.getMessage());
         }
         return cnpj;
     }
 
-    public static Endereco lerEndereco() {
+    public Endereco lerEndereco() {
         String nomeRua;
         String nomeBairro;
         String numeroCep;
+        while (true) {
+            try {
+                System.out.print("Nome da rua: ");
+                nomeRua = sc.nextLine();
+                enderecoService.validarNomeRua(nomeRua);
 
-        System.out.print("Nome da rua: ");
-        nomeRua = sc.nextLine();
-        System.out.print("Nome do bairro: ");
-        nomeBairro = sc.nextLine();
-        System.out.print("Número do CEP:");
-        numeroCep = sc.nextLine();
+                System.out.print("Nome do bairro: ");
+                nomeBairro = sc.nextLine();
+                enderecoService.validarBairro(nomeBairro);
 
-        Endereco endereco = new Endereco(nomeRua, nomeBairro, numeroCep);
-
-        return endereco;
+                System.out.print("Número do CEP: ");
+                numeroCep = sc.nextLine();
+                enderecoService.validarCep(numeroCep);
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erro: " + e.getMessage());
+            }
+        }
+        return new Endereco(nomeRua, nomeBairro, numeroCep);
     }
 }
 

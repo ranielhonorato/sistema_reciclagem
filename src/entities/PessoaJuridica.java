@@ -1,7 +1,5 @@
 package entities;
 
-import enums.TipoPessoa;
-
 public class PessoaJuridica extends Pessoa {
     private String cnpj;
 
@@ -9,13 +7,13 @@ public class PessoaJuridica extends Pessoa {
     }
 
     // construtor sem endereco para testes
-    public PessoaJuridica(TipoPessoa tipoPessoa, String nome, String cnpj, String telefone, String email){
-        super(tipoPessoa,nome,telefone,email);
+    public PessoaJuridica(String nome, String cnpj, Telefone telefone, String email){
+        super(nome,telefone,email);
         this.cnpj = cnpj;
     }
 
-    public PessoaJuridica(TipoPessoa tipoPessoa, String nome, String cnpj, String telefone, String email, Endereco endereco) {
-        super(tipoPessoa, nome, telefone, email, endereco);
+    public PessoaJuridica(String nome, String cnpj, Telefone telefone, String email, Endereco endereco) {
+        super(nome, telefone, email, endereco);
         this.cnpj = cnpj;
     }
 

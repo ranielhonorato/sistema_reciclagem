@@ -1,12 +1,14 @@
 package service;
 
 import entities.PessoaFisica;
-import entities.PessoaJuridica;
-import repository.PessoaRepository;
-import util.ValidadorClienteUtil;
+import repository.PessoaFisicaRepository;
 
 public class PessoaFisicaService {
-    private final PessoaRepository pessoaRepository = new PessoaRepository();
+    private final PessoaFisicaRepository pessoaFisicaRepository;
+
+    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository) {
+        this.pessoaFisicaRepository = pessoaFisicaRepository;
+    }
 
     public void validarCpf(String cpf) {
         if (cpf == null) {
@@ -24,6 +26,6 @@ public class PessoaFisicaService {
     }
 
     public void salvarPessoaFisica(PessoaFisica pessoaFisica) {
-        pessoaRepository.inserirCliente(pessoaFisica);
+        pessoaFisicaRepository.inserirCliente(pessoaFisica);
     }
 }

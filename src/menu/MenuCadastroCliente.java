@@ -14,6 +14,8 @@ import service.PessoaJuridicaService;
 import util.LeitorDadosUtil;
 import util.ValidadorClienteUtil;
 
+import java.time.LocalDate;
+
 import static util.LeitorDadosUtil.sc;
 
 public class MenuCadastroCliente {
@@ -33,6 +35,7 @@ public class MenuCadastroCliente {
         Telefone telefone = null;
         String cpf = null;
         String cnpj = null;
+        LocalDate dataNascimento = null;
 
         String tipoCliente;
         do {
@@ -59,6 +62,7 @@ public class MenuCadastroCliente {
         String email = leitorDadosUtil.lerEmail();
 
         if (tipoCliente.equals("1")) {
+            dataNascimento = leitorDadosUtil.lerData();
             cpf = leitorDadosUtil.lerCpf();
         } else {
             cnpj = leitorDadosUtil.lerCnpj();
@@ -68,7 +72,7 @@ public class MenuCadastroCliente {
         endereco = leitorDadosUtil.lerEndereco();
 
         if (tipoCliente.equals("1")) {
-            PessoaFisica pessoaFisica = new PessoaFisica(nome, cpf, telefone, email, endereco);
+            PessoaFisica pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
             pessoaFisicaService.salvarPessoaFisica(pessoaFisica);
         } else {
             PessoaJuridica pessoaJuridica = new PessoaJuridica(nome, cnpj, telefone, email, endereco);

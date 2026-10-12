@@ -1,19 +1,17 @@
 package entities;
 
+import java.time.LocalDate;
+
 public class PessoaFisica extends Pessoa {
+    private LocalDate dataNascimento;
     private String cpf;
 
     public PessoaFisica() {
     }
 
-    // Construtor sem endereco para testes
-    public PessoaFisica(String nome, String cpf, Telefone telefone, String email) {
-        super(nome, telefone, email);
-        this.cpf = cpf;
-    }
-
-    public PessoaFisica(String nome, String cpf, Telefone telefone, String email, Endereco endereco) {
+    public PessoaFisica(String nome, LocalDate dataNascimento, String cpf, Telefone telefone, String email, Endereco endereco) {
         super(nome, telefone, email, endereco);
+        this.dataNascimento = dataNascimento;
         this.cpf = cpf;
     }
 
@@ -21,5 +19,21 @@ public class PessoaFisica extends Pessoa {
         return cpf;
     }
 
+    public LocalDate getDataNascimento() {
+        return dataNascimento;
+    }
 
+    @Override
+    public String toString() {
+        return "Pessoa Física {\n" +
+                "ID                : " + getIdPessoa() + "\n" +
+                "Nome              : " + getNome() + "\n" +
+                "CPF               : " + cpf + "\n" +
+                "Data de nascimento: " + dataNascimento + "\n" +
+                "E-mail            : " + getEmail() + "\n" +
+                "Telefone          : " + getTelefone() + "\n" +
+                "Endereço          : " + getEndereco() + "\n" +
+                "}";
+    }
 }
+

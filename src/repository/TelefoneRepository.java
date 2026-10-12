@@ -10,9 +10,9 @@ import java.sql.Types;
 public class TelefoneRepository {
     private Telefone telefone = new Telefone();
 
-    public void inserirTelefoneCliente(Telefone telefone, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) throws SQLException {
+    public void salvar(Telefone telefone, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) throws SQLException {
 
-        String sql = "insert into db_sistema_reciclagem.tb_telefone (numero, id_pessoa_fisica, id_pessoa_juridica) values (?, ?, ?)";
+        String sql = "insert into db_sistema_reciclagem.tb_telefone (telefone, id_pessoa_fisica, id_pessoa_juridica) values (?, ?, ?)";
         try (PreparedStatement stm = conexao.prepareStatement(sql)) {
 
             stm.setString(1, telefone.getNumero());

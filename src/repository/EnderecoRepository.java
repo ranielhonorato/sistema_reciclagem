@@ -9,7 +9,7 @@ import java.sql.Types;
 
 public class EnderecoRepository {
 
-    public void inserirEndereco(Endereco endereco, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) throws SQLException {
+    public void salvar(Endereco endereco, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) throws SQLException {
 
         String sql = "insert into db_sistema_reciclagem.tb_endereco (rua,bairro,cep, id_pessoa_fisica,id_pessoa_juridica) values (?,?,?,?,?)";
         try (PreparedStatement stm = conexao.prepareStatement(sql)) {

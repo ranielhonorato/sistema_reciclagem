@@ -20,4 +20,16 @@ public class PessoaJuridica extends Pessoa {
     public String getCnpj() {
         return cnpj;
     }
+
+    @Override
+    public String toString() {
+        return "Pessoa Jurídica {\n" +
+                "ID       : " + getIdPessoa() + "\n" +
+                "Nome     : " + getNome() + "\n" +
+                "CNPJ     : " + cnpj + "\n" +
+                "E-mail   : " + getEmail() + "\n" +
+                "Telefone : " + getTelefone() + "\n" +
+                "Endereço : " + getEndereco() + "\n" +
+                "}";
+    }
 }

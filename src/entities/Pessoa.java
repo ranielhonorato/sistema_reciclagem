@@ -10,7 +10,6 @@ public abstract class Pessoa {
     public Pessoa() {
     }
 
-    // construtor sem endereco para testes
     public Pessoa(String nome, Telefone telefone, String email) {
         this.nome = nome;
         this.telefone = telefone;
@@ -22,6 +21,10 @@ public abstract class Pessoa {
         this.telefone = telefone;
         this.email = email;
         this.endereco = endereco;
+    }
+
+    public int getIdPessoa() {
+        return idPessoa;
     }
 
     public String getNome() {
@@ -54,5 +57,14 @@ public abstract class Pessoa {
 
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
+    }
+
+    @Override
+    public String toString() {
+        return "ID        : " + idPessoa + "\n" +
+                "Nome      : " + nome + "\n" +
+                "E-mail    : " + email + "\n" +
+                telefone + "\n" +
+                endereco;
     }
 }

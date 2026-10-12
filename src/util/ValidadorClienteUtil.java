@@ -1,7 +1,11 @@
 package util;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 public class ValidadorClienteUtil {
-   
+
     public void validarNome(String nome) {
         if (nome == null) {
             throw new IllegalArgumentException("O nome não pode ser nulo!");
@@ -23,10 +27,47 @@ public class ValidadorClienteUtil {
         }
     }
 
-    public void validarTelefone(String telefone){
+    public void validarTelefone(String telefone) {
         String telefoneLimpo = telefone.trim();
-        if (!telefoneLimpo.matches("[0-9]{11}")){
+        if (!telefoneLimpo.matches("[0-9]{11}")) {
             throw new IllegalArgumentException("Telefone inválido, digite um numero válido ex: (99) 9 9999-9999");
+        }
+    }
+
+    public void validarCpf(String cpf) {
+        if (cpf == null) {
+            throw new IllegalArgumentException("CPF inválido, digite os 11 digitos do seu CPF!");
+        }
+        if (cpf.isBlank()) {
+            throw new IllegalArgumentException("O CPF não pode ser vazio!");
+        }
+
+        String cpfLimpo = cpf.trim();
+        if (!cpfLimpo.matches("^[0-9]{11}$")) {
+            throw new IllegalArgumentException("CPF inválido, digite os 11 digitos do CPF sem pontos ou traços!");
+        }
+    }
+
+    public void validarCnpj(String cnpj) {
+        if (cnpj == null) {
+            throw new IllegalArgumentException("CNPJ inválido, digite os 14 digitos do seu CNPJ!");
+        }
+        if (cnpj.isBlank()) {
+            throw new IllegalArgumentException("O CNPJ não pode ser vazio!");
+        }
+
+        String cnpjLimpo = cnpj.trim();
+        if (!cnpjLimpo.trim().matches("^[0-9]{14}$")) {
+            throw new IllegalArgumentException("CNPJ inválido, digite os 14 digitos do CNPJ sem pontos ou traços!");
+        }
+    }
+
+    public LocalDate validarData(String data) {
+        DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        try {
+            return LocalDate.parse(data, formatacaoData);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("Data inválida ou formato diferente de dd/MM/yyy!");
         }
     }
 }

@@ -1,24 +1,29 @@
 package repository;
 
 import conexao.ConexaoBanco;
+import entities.PessoaFisica;
 import entities.PessoaJuridica;
+import entities.Telefone;
 
 import java.sql.*;
+import java.time.LocalDate;
 
 public class PessoaJuridicaRepository {
     private final TelefoneRepository telefoneRepository;
     private final EnderecoRepository enderecoRepository;
 
-    public PessoaJuridicaRepository(TelefoneRepository telefoneRepository, EnderecoRepository enderecoRepository){
+    public PessoaJuridicaRepository(TelefoneRepository telefoneRepository, EnderecoRepository enderecoRepository) {
         this.telefoneRepository = telefoneRepository;
         this.enderecoRepository = enderecoRepository;
     }
 
-    public void inserirCliente(PessoaJuridica pj) {
+    public void salvar(PessoaJuridica pj) {
         String sql = "insert into db_sistema_reciclagem.tb_pessoa_juridica (nome, email,cnpj) values (?,?,?)";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
-            assert conexao != null;
+            if (conexao == null) {
+                throw new IllegalStateException("A conexão com o banco de dados não pode ser nula!");
+            }
             conexao.setAutoCommit(false);
 
             try (PreparedStatement stm = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -34,8 +39,8 @@ public class PessoaJuridicaRepository {
                     idGerado = rs.getInt(1);
                 }
 
-                telefoneRepository.inserirTelefoneCliente(pj.getTelefone(), null, idGerado, conexao);
-                enderecoRepository.inserirEndereco(pj.getEndereco(), null, idGerado, conexao);
+                telefoneRepository.salvar(pj.getTelefone(), null, idGerado, conexao);
+                enderecoRepository.salvar(pj.getEndereco(), null, idGerado, conexao);
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
 

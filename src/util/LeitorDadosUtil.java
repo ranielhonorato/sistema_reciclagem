@@ -6,6 +6,8 @@ import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class LeitorDadosUtil {
@@ -75,7 +77,7 @@ public class LeitorDadosUtil {
             cpf = sc.nextLine();
 
             try {
-                pessoaFisicaService.validarCpf(cpf);
+                validadorClienteUtil.validarCpf(cpf);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -91,7 +93,7 @@ public class LeitorDadosUtil {
             cnpj = sc.nextLine();
 
             try {
-                pessoaJuridicaService.validarCnpj(cnpj);
+                validadorClienteUtil.validarCnpj(cnpj);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -119,10 +121,27 @@ public class LeitorDadosUtil {
                 enderecoService.validarCep(numeroCep);
                 break;
             } catch (IllegalArgumentException e) {
-                System.out.println("Erro: " + e.getMessage());
+                System.out.println(e.getMessage());
             }
         }
         return new Endereco(nomeRua, nomeBairro, numeroCep);
+    }
+
+    public LocalDate lerData() {
+        String data;
+        while (true) {
+            try {
+                System.out.print("Digite a data no formato [dd/MM/yyyy]: ");
+                data = sc.nextLine();
+                validadorClienteUtil.validarData(data);
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+        DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        return LocalDate.parse(data, formatacaoData);
     }
 }
 

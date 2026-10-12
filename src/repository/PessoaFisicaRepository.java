@@ -1,29 +1,33 @@
 package repository;
 
 import conexao.ConexaoBanco;
+import entities.Endereco;
 import entities.PessoaFisica;
+import entities.Telefone;
 
 import java.sql.*;
+import java.time.LocalDate;
 
 public class PessoaFisicaRepository {
     private final TelefoneRepository telefoneRepository;
     private final EnderecoRepository enderecoRepository;
 
-    public PessoaFisicaRepository(TelefoneRepository telefoneRepository, EnderecoRepository enderecoRepository){
+    public PessoaFisicaRepository(TelefoneRepository telefoneRepository, EnderecoRepository enderecoRepository) {
         this.telefoneRepository = telefoneRepository;
         this.enderecoRepository = enderecoRepository;
     }
 
-    public void inserirCliente(PessoaFisica pf) {
-        String sql = "insert into db_sistema_reciclagem.tb_pessoa_fisica (nome, email,cpf) values (?,?,?)";
+    public void salvar(PessoaFisica pf) {
+        String sql = "insert into db_sistema_reciclagem.tb_pessoa_fisica (nome, data_nascimento, email,cpf) values (?,?,?,?)";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             conexao.setAutoCommit(false);
             try (PreparedStatement stm = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
                 stm.setString(1, pf.getNome());
-                stm.setString(2, pf.getEmail());
-                stm.setString(3, pf.getCpf());
+                stm.setDate(2, Date.valueOf(pf.getDataNascimento()));
+                stm.setString(3, pf.getEmail());
+                stm.setString(4, pf.getCpf());
 
                 stm.executeUpdate();
 
@@ -34,8 +38,8 @@ public class PessoaFisicaRepository {
                     }
                 }
 
-                telefoneRepository.inserirTelefoneCliente(pf.getTelefone(), idGerado, null, conexao);
-                enderecoRepository.inserirEndereco(pf.getEndereco(), idGerado, null, conexao);
+                telefoneRepository.salvar(pf.getTelefone(), idGerado, null, conexao);
+                enderecoRepository.salvar(pf.getEndereco(), idGerado, null, conexao);
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
 
@@ -51,5 +55,45 @@ public class PessoaFisicaRepository {
         } catch (SQLException e) {
             System.out.println("Erro de conexão: " + e.getMessage());
         }
+    }
+
+    public PessoaFisica buscarPorId(Integer id) {
+        String sql = "select * from tb_pessoa_fisica join tb_telefone on tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica join tb_endereco on tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica where tb_pessoa_fisica.id = ?";
+        PessoaFisica pf = new PessoaFisica();
+        Endereco endereco = new Endereco();
+
+        try (Connection conexao = ConexaoBanco.obterConexao()) {
+            if (conexao == null) {
+                throw new IllegalStateException("A conexão com o banco de dados não pode ser nula!");
+            }
+
+            try (PreparedStatement stm = conexao.prepareStatement(sql)) {
+                stm.setInt(1, id);
+
+                try (ResultSet result = stm.executeQuery()) {
+                    if (result.next()) {
+                        String nome = result.getString("nome");
+                        LocalDate dataNascimento = result.getDate("data_nascimento").toLocalDate();
+                        String cpf = result.getString("cpf");
+                        String numeroTelefone = result.getString("telefone");
+                        Telefone telefone = new Telefone(numeroTelefone);
+                        String email = result.getString("email");
+                        String rua = result.getString("rua");
+                        String bairro = result.getString("bairro");
+                        String cep = result.getString("cep");
+
+                        endereco = new Endereco(rua,bairro,cep);
+                        pf = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Erro na consulta: " + e.getMessage());
+                }
+            } catch (SQLException e) {
+                System.out.println("Erro no statment: " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro conexão: " + e.getMessage());
+        }
+        return pf;
     }
 }

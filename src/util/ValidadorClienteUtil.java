@@ -62,6 +62,10 @@ public class ValidadorClienteUtil {
         }
     }
 
+    public static boolean isString(Object obj) {
+        return obj != null && obj instanceof String;
+    }
+
     public LocalDate validarData(String data) {
         DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         try {

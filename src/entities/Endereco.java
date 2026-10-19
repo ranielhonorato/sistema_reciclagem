@@ -41,10 +41,6 @@ public class Endereco {
 
     @Override
     public String toString() {
-        return  "ID     : " + idEndereco + "\n" +
-                "Rua    : " + rua + "\n" +
-                "Bairro : " + bairro + "\n" +
-                "CEP    : " + cep + "\n" +
-                "}";
+        return  String.format("Rua: %s | Bairro: %s | CEP: %s", rua, bairro, cep);
     }
 }

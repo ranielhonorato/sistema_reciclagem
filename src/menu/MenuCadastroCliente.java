@@ -14,13 +14,14 @@ import service.PessoaJuridicaService;
 import util.LeitorDadosUtil;
 import util.ValidadorClienteUtil;
 
+import java.sql.SQLOutput;
 import java.time.LocalDate;
 
 import static util.LeitorDadosUtil.sc;
 
 public class MenuCadastroCliente {
 
-    public static String executar() {
+    public static Integer executar() {
         TelefoneRepository telefoneRepository = new TelefoneRepository();
         EnderecoRepository enderecoRepository = new EnderecoRepository();
         PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefoneRepository, enderecoRepository);
@@ -37,49 +38,72 @@ public class MenuCadastroCliente {
         String cnpj = null;
         LocalDate dataNascimento = null;
 
-        String tipoCliente;
+        int escolhaMenu;
+        int totalOpcoes = 5;
         do {
-            System.out.println("\n========== CADASTRO DE CLIENTE ==========");
-            System.out.println("Escolha o tipo do cliente:");
-            System.out.println("1 - Pessoa física");
-            System.out.println("2 - Pessoa jurídica");
+            System.out.println("\n========== MENU CLIENTE ==========");
+            System.out.println("1 - Cadastrar cliente pessoa física");
+            System.out.println("2 - Cadastrar cliente pessoa jurídica");
+            System.out.println("3 - Buscar cliente por ID");
+            System.out.println("4 - Listar todos os clientes");
+            System.out.println("5 - Deletar cliente");
             System.out.println("0 - voltar");
-            tipoCliente = sc.nextLine();
+            escolhaMenu = sc.nextInt();
+            sc.nextLine();
 
-            if (!tipoCliente.equals("1") && !tipoCliente.equals("2") && !tipoCliente.equals("0")) {
+            if (escolhaMenu > 5) {
                 System.out.println("Opção inválida! Tente novamente.");
             }
 
-        } while (!tipoCliente.equals("1") && !tipoCliente.equals("2") && !tipoCliente.equals("0"));
+        } while (escolhaMenu < 1 || escolhaMenu > totalOpcoes );
 
-        if (tipoCliente.equals("0")) {
-            return tipoCliente;
+        if (escolhaMenu == 0) {
+            return escolhaMenu;
         }
 
-        System.out.println("\n========== INICIANDO CADASTRO DO CLIENTE ==========");
-        String nome = leitorDadosUtil.lerNome();
-        telefone = leitorDadosUtil.lerTelefone();
-        String email = leitorDadosUtil.lerEmail();
+        if (escolhaMenu == 1 || escolhaMenu == 2) {
+            System.out.println("\n========== INICIANDO CADASTRO DO CLIENTE ==========");
+            String nome = leitorDadosUtil.lerNome();
+            telefone = leitorDadosUtil.lerTelefone();
+            String email = leitorDadosUtil.lerEmail();
 
-        if (tipoCliente.equals("1")) {
-            dataNascimento = leitorDadosUtil.lerData();
-            cpf = leitorDadosUtil.lerCpf();
-        } else {
-            cnpj = leitorDadosUtil.lerCnpj();
+            if (escolhaMenu == 1) {
+                dataNascimento = leitorDadosUtil.lerData();
+                cpf = leitorDadosUtil.lerCpf();
+            } else {
+                cnpj = leitorDadosUtil.lerCnpj();
+            }
+
+            System.out.println("\n========== CADASTRO ENDEREÇO DO CLIENTE ==========");
+            endereco = leitorDadosUtil.lerEndereco();
+
+            if (escolhaMenu == 1) {
+                PessoaFisica pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
+                pessoaFisicaService.salvarPessoaFisica(pessoaFisica);
+            } else {
+                PessoaJuridica pessoaJuridica = new PessoaJuridica(nome, cnpj, telefone, email, endereco);
+                pessoaJuridicaService.salvarPessoaJuridica(pessoaJuridica);
+            }
         }
 
-        System.out.println("\n========== CADASTRO ENDEREÇO DO CLIENTE ==========");
-        endereco = leitorDadosUtil.lerEndereco();
-
-        if (tipoCliente.equals("1")) {
-            PessoaFisica pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
-            pessoaFisicaService.salvarPessoaFisica(pessoaFisica);
-        } else {
-            PessoaJuridica pessoaJuridica = new PessoaJuridica(nome, cnpj, telefone, email, endereco);
-            pessoaJuridicaService.salvarPessoaJuridica(pessoaJuridica);
+        if (escolhaMenu == 3) {
+            System.out.println("Digite o ID da pessoa que esta procurando: ");
+            Integer idProcurado = Integer.parseInt(sc.nextLine());
+            System.out.println(pessoaFisicaService.buscarPorId(idProcurado));
         }
 
-        return tipoCliente;
+        if (escolhaMenu == 4) {
+            System.out.println("Clientes: ");
+            pessoaFisicaService.listarPessoasFisicas().forEach(System.out::println);
+        }
+
+        if (escolhaMenu == 5){
+            System.out.println("Digite o ID do cliente que deseja deletar");
+            int deletarId = Integer.parseInt(sc.nextLine());
+            pessoaFisicaService.deletarPessoaFisica(deletarId);
+        }
+
+        return escolhaMenu;
     }
 }
 

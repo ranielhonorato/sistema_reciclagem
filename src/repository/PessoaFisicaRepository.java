@@ -2,11 +2,14 @@ package repository;
 
 import conexao.ConexaoBanco;
 import entities.Endereco;
+import entities.Pessoa;
 import entities.PessoaFisica;
 import entities.Telefone;
 
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PessoaFisicaRepository {
     private final TelefoneRepository telefoneRepository;
@@ -57,6 +60,30 @@ public class PessoaFisicaRepository {
         }
     }
 
+    public void deletarPessoaFisica(Integer id){
+
+        String sql = "DELETE FROM tb_pessoa_fisica WHERE id = ?";
+
+        try(Connection conexao = ConexaoBanco.obterConexao()){
+            if (conexao == null){
+                throw new IllegalStateException("A conexão com o banco não pode ser nula.");
+            }
+            try (PreparedStatement stm = conexao.prepareStatement(sql)){
+
+                stm.setInt(1, id);
+                stm.executeUpdate();
+
+                System.out.println("Excluído com sucesso! ");
+
+            } catch (SQLException e){
+                System.out.println("Erro no statment: " + e.getMessage());
+            }
+
+        } catch (SQLException e){
+            System.out.println("Erro de conexão: " + e.getMessage());
+        }
+    }
+
     public PessoaFisica buscarPorId(Integer id) {
         String sql = "select * from tb_pessoa_fisica join tb_telefone on tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica join tb_endereco on tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica where tb_pessoa_fisica.id = ?";
         PessoaFisica pf = new PessoaFisica();
@@ -68,8 +95,8 @@ public class PessoaFisicaRepository {
             }
 
             try (PreparedStatement stm = conexao.prepareStatement(sql)) {
-                stm.setInt(1, id);
 
+                stm.setInt(1, id);
                 try (ResultSet result = stm.executeQuery()) {
                     if (result.next()) {
                         String nome = result.getString("nome");
@@ -82,7 +109,7 @@ public class PessoaFisicaRepository {
                         String bairro = result.getString("bairro");
                         String cep = result.getString("cep");
 
-                        endereco = new Endereco(rua,bairro,cep);
+                        endereco = new Endereco(rua, bairro, cep);
                         pf = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
                     }
                 } catch (SQLException e) {
@@ -95,5 +122,50 @@ public class PessoaFisicaRepository {
             System.out.println("Erro conexão: " + e.getMessage());
         }
         return pf;
+    }
+
+    public List<Pessoa> listarPessoasFisica() {
+        List<Pessoa> listaPessoaFisica = new ArrayList<>();
+        String sql = "SELECT tb_pessoa_fisica.id AS id_pessoa_fisica, nome, data_nascimento, cpf, email, telefone, rua, bairro, cep " +
+                     "FROM tb_pessoa_fisica " +
+                     "JOIN tb_telefone ON tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica " +
+                     " JOIN tb_endereco ON tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica";
+
+        try (Connection conexao = ConexaoBanco.obterConexao()) {
+            if (conexao == null) {
+                throw new IllegalStateException("A conexão com o banco de dados não pode ser nula!");
+            }
+
+            try (PreparedStatement stm = conexao.prepareStatement(sql)) {
+
+                try (ResultSet result = stm.executeQuery()) {
+
+                    while (result.next()) {
+                        int id = result.getInt("id_pessoa_fisica");
+                        String nome = result.getString("nome");
+                        LocalDate dataNascimento = result.getDate("data_nascimento").toLocalDate();
+                        String cpf = result.getString("cpf");
+                        String numeroTelefone = result.getString("telefone");
+                        String email = result.getString("email");
+                        String rua = result.getString("rua");
+                        String bairro = result.getString("bairro");
+                        String cep = result.getString("cep");
+
+                        Endereco endereco = new Endereco(rua, bairro, cep);
+                        Telefone telefone = new Telefone(numeroTelefone);
+                        PessoaFisica pf = new PessoaFisica(id,nome, dataNascimento, cpf, telefone, email, endereco);
+                        listaPessoaFisica.add(pf);
+                    }
+
+                } catch (SQLException e) {
+                    System.out.println("Erro na consulta: " + e.getMessage());
+                }
+            } catch (SQLException e) {
+                System.out.println("Erro no statment: " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro conexão: " + e.getMessage());
+        }
+        return listaPessoaFisica;
     }
 }

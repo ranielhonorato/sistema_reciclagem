@@ -1,5 +1,6 @@
 package service;
 
+import entities.Pessoa;
 import entities.PessoaFisica;
 import repository.PessoaFisicaRepository;
 
@@ -20,5 +21,13 @@ public class PessoaFisicaService {
 
     public PessoaFisica buscarPorId(Integer id) {
         return pessoaFisicaRepository.buscarPorId(id);
+    }
+
+    public List<Pessoa> listarPessoasFisicas(){
+        return pessoaFisicaRepository.listarPessoasFisica();
+    }
+
+    public void deletarPessoaFisica(Integer id){
+        pessoaFisicaRepository.deletarPessoaFisica(id);
     }
 }

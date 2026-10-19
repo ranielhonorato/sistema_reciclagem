@@ -10,7 +10,7 @@ public class MenuPrincipal {
             try {
 
                 System.out.println("========== Menu ==========");
-                System.out.println("1 - Cadastrar cliente");
+                System.out.println("1 - Menu cliente");
                 System.out.println("0 - Sair");
                 opcao = sc.nextLine();
 

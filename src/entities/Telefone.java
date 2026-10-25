@@ -20,8 +20,6 @@ public class Telefone {
 
     @Override
     public String toString() {
-        return  "ID     : " + id + "\n" +
-                "Número : " + numero + "\n" +
-                "}";
+        return  String.format("Numero:  %s", numero);
     }
 }

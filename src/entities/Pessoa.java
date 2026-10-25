@@ -1,20 +1,13 @@
 package entities;
 
 public abstract class Pessoa {
-    private int idPessoa;
+    private Integer id;
     private String nome;
     private Telefone telefone;
     private String email;
     private Endereco endereco;
 
-    public Pessoa() {
-    }
-
-    public Pessoa(String nome, Telefone telefone, String email) {
-        this.nome = nome;
-        this.telefone = telefone;
-        this.email = email;
-    }
+    public Pessoa(){}
 
     public Pessoa(String nome, Telefone telefone, String email, Endereco endereco) {
         this.nome = nome;
@@ -23,8 +16,16 @@ public abstract class Pessoa {
         this.endereco = endereco;
     }
 
+    public Pessoa(Integer id, String nome, Telefone telefone, String email, Endereco endereco) {
+        this.id = id;
+        this.nome = nome;
+        this.telefone = telefone;
+        this.email = email;
+        this.endereco = endereco;
+    }
+
     public int getIdPessoa() {
-        return idPessoa;
+        return id;
     }
 
     public String getNome() {
@@ -61,10 +62,7 @@ public abstract class Pessoa {
 
     @Override
     public String toString() {
-        return "ID        : " + idPessoa + "\n" +
-                "Nome      : " + nome + "\n" +
-                "E-mail    : " + email + "\n" +
-                telefone + "\n" +
-                endereco;
+        return String.format("ID: %d | Nome: %s | E-mail: %s | Tel: %s",
+                id, nome, email, telefone);
     }
 }

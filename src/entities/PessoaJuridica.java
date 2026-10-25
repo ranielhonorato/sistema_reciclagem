@@ -6,9 +6,8 @@ public class PessoaJuridica extends Pessoa {
     public PessoaJuridica() {
     }
 
-    // construtor sem endereco para testes
-    public PessoaJuridica(String nome, String cnpj, Telefone telefone, String email){
-        super(nome,telefone,email);
+    public PessoaJuridica(Integer id, String nome, String cnpj, Telefone telefone, String email, Endereco endereco){
+        super(id,nome,telefone,email, endereco);
         this.cnpj = cnpj;
     }
 

@@ -15,6 +15,12 @@ public class PessoaFisica extends Pessoa {
         this.cpf = cpf;
     }
 
+    public PessoaFisica(Integer id,String nome, LocalDate dataNascimento, String cpf, Telefone telefone, String email, Endereco endereco) {
+        super(id,nome, telefone, email, endereco);
+        this.dataNascimento = dataNascimento;
+        this.cpf = cpf;
+    }
+
     public String getCpf() {
         return cpf;
     }
@@ -25,15 +31,9 @@ public class PessoaFisica extends Pessoa {
 
     @Override
     public String toString() {
-        return "Pessoa Física {\n" +
-                "ID                : " + getIdPessoa() + "\n" +
-                "Nome              : " + getNome() + "\n" +
-                "CPF               : " + cpf + "\n" +
-                "Data de nascimento: " + dataNascimento + "\n" +
-                "E-mail            : " + getEmail() + "\n" +
-                "Telefone          : " + getTelefone() + "\n" +
-                "Endereço          : " + getEndereco() + "\n" +
-                "}";
+        return String.format("ID: %d | Nome: %s | CPF: %s | Nasc: %s | E-mail: %s | Telefone %s | Endereço %s",
+                getIdPessoa(), getNome(), cpf, dataNascimento, getEmail(), getTelefone(), getEndereco());
     }
+
 }
 

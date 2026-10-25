@@ -17,20 +17,8 @@ public class Main {
         do {
             opcaoMenuPrincipal = MenuPrincipal.executar();
             if (opcaoMenuPrincipal.equals("1")) {
-                String opcaoMenuCliente = MenuCadastroCliente.executar();
+                Integer opcaoMenuCliente = MenuCadastroCliente.executar();
             }
         } while (!opcaoMenuPrincipal.equals("0"));
-
-        System.out.println("opcao menu");
-        opcaoMenuPrincipal = sc.nextLine();
-
-        TelefoneRepository telefone = new TelefoneRepository();
-        EnderecoRepository endereco = new EnderecoRepository();
-        PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefone,endereco);
-        PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
-
-        if (opcaoMenuPrincipal.equals("3")){
-            System.out.println(pessoaFisicaService.buscarPorId(1));
-        }
     }
 }

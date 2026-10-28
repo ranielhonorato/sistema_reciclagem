@@ -1,30 +1,31 @@
 package repository;
 
-import entities.Telefone;
+import entities.Pessoa;
+import entities.PessoaFisica;
+import entities.PessoaJuridica;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 
-public class TelefoneRepository {
-    private Telefone telefone = new Telefone();
-
-    public void salvar(Telefone telefone, Integer idPessoaFisica, Integer idPessoaJuridica, Connection conexao) throws SQLException {
+public class TelefoneRepository {    
+   
+    public void salvar(Pessoa pessoa, Integer id, Connection conexao) throws SQLException {
 
         String sql = "insert into db_sistema_reciclagem.tb_telefone (telefone, id_pessoa_fisica, id_pessoa_juridica) values (?, ?, ?)";
         try (PreparedStatement stm = conexao.prepareStatement(sql)) {
 
-            stm.setString(1, telefone.getNumero());
+            stm.setString(1, pessoa.getTelefone().getNumero());
 
-            if (idPessoaFisica != null) {
-                stm.setInt(2, idPessoaFisica);
+            if (pessoa instanceof PessoaFisica) {
+                stm.setInt(2, id);
             } else {
                 stm.setNull(2, Types.INTEGER);
             }
 
-            if (idPessoaJuridica != null) {
-                stm.setInt(3, idPessoaJuridica);
+            if (pessoa instanceof PessoaJuridica) {
+                stm.setInt(3, id);
             } else {
                 stm.setNull(3, Types.INTEGER);
             }

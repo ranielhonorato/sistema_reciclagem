@@ -1,12 +1,9 @@
 package repository;
 
 import conexao.ConexaoBanco;
-import entities.PessoaFisica;
 import entities.PessoaJuridica;
-import entities.Telefone;
 
 import java.sql.*;
-import java.time.LocalDate;
 
 public class PessoaJuridicaRepository {
     private final TelefoneRepository telefoneRepository;
@@ -39,8 +36,8 @@ public class PessoaJuridicaRepository {
                     idGerado = rs.getInt(1);
                 }
 
-                telefoneRepository.salvar(pj.getTelefone(), null, idGerado, conexao);
-                enderecoRepository.salvar(pj.getEndereco(), null, idGerado, conexao);
+                telefoneRepository.salvar(pj, idGerado, conexao);
+                enderecoRepository.salvar(pj, idGerado, conexao);
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
 

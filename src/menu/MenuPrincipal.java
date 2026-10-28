@@ -5,7 +5,6 @@ import static util.LeitorDadosUtil.sc;
 public class MenuPrincipal {
     public static String executar() {
         String opcao = "";
-
         do {
             try {
 

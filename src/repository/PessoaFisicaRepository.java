@@ -21,7 +21,7 @@ public class PessoaFisicaRepository {
     }
 
     public void salvar(PessoaFisica pf) {
-        String sql = "insert into db_sistema_reciclagem.tb_pessoa_fisica (nome, data_nascimento, email,cpf) values (?,?,?,?)";
+        String sql = "insert into tb_pessoa_fisica (nome, data_nascimento, email,cpf) values (?,?,?,?)";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             conexao.setAutoCommit(false);
@@ -41,8 +41,8 @@ public class PessoaFisicaRepository {
                     }
                 }
 
-                telefoneRepository.salvar(pf.getTelefone(), idGerado, null, conexao);
-                enderecoRepository.salvar(pf.getEndereco(), idGerado, null, conexao);
+                telefoneRepository.salvar(pf, idGerado, conexao);
+                enderecoRepository.salvar(pf, idGerado,conexao);
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
 
@@ -85,9 +85,11 @@ public class PessoaFisicaRepository {
     }
 
     public PessoaFisica buscarPorId(Integer id) {
-        String sql = "select * from tb_pessoa_fisica join tb_telefone on tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica join tb_endereco on tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica where tb_pessoa_fisica.id = ?";
         PessoaFisica pf = new PessoaFisica();
         Endereco endereco = new Endereco();
+        Telefone telefone = new Telefone();
+        
+        String sql = "select * from tb_pessoa_fisica join tb_telefone on tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica join tb_endereco on tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica where tb_pessoa_fisica.id = ?";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {
@@ -103,12 +105,12 @@ public class PessoaFisicaRepository {
                         LocalDate dataNascimento = result.getDate("data_nascimento").toLocalDate();
                         String cpf = result.getString("cpf");
                         String numeroTelefone = result.getString("telefone");
-                        Telefone telefone = new Telefone(numeroTelefone);
                         String email = result.getString("email");
                         String rua = result.getString("rua");
                         String bairro = result.getString("bairro");
                         String cep = result.getString("cep");
-
+                        
+                        telefone = new Telefone(numeroTelefone);
                         endereco = new Endereco(rua, bairro, cep);
                         pf = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
                     }
@@ -129,7 +131,7 @@ public class PessoaFisicaRepository {
         String sql = "SELECT tb_pessoa_fisica.id AS id_pessoa_fisica, nome, data_nascimento, cpf, email, telefone, rua, bairro, cep " +
                      "FROM tb_pessoa_fisica " +
                      "JOIN tb_telefone ON tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica " +
-                     " JOIN tb_endereco ON tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica";
+                     "JOIN tb_endereco ON tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {

@@ -2,6 +2,10 @@ package util;
 
 import entities.Endereco;
 import entities.Telefone;
+import repository.EnderecoRepository;
+import repository.PessoaFisicaRepository;
+import repository.PessoaJuridicaRepository;
+import repository.TelefoneRepository;
 import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
@@ -17,6 +21,15 @@ public class LeitorDadosUtil {
     private final EnderecoService enderecoService;
     private final ValidadorClienteUtil validadorClienteUtil;
 
+    public LeitorDadosUtil() {
+        this(
+            new PessoaFisicaService(new PessoaFisicaRepository(new TelefoneRepository(), new EnderecoRepository())),
+            new PessoaJuridicaService(new PessoaJuridicaRepository(new TelefoneRepository(), new EnderecoRepository())),
+            new EnderecoService(),
+            new ValidadorClienteUtil()
+        );
+    }
+    
     public LeitorDadosUtil(PessoaFisicaService pessoaFisicaService, PessoaJuridicaService pessoaJuridicaService, EnderecoService enderecoService, ValidadorClienteUtil validadorClienteUtil) {
         this.pessoaFisicaService = pessoaFisicaService;
         this.pessoaJuridicaService = pessoaJuridicaService;
@@ -24,10 +37,10 @@ public class LeitorDadosUtil {
         this.validadorClienteUtil = validadorClienteUtil;
     }
 
+
     public String lerNome() {
         String nome;
         while (true) {
-            System.out.print("Digite o nome do cliente: ");
             nome = sc.nextLine();
             try {
                 validadorClienteUtil.validarNome(nome);
@@ -43,7 +56,6 @@ public class LeitorDadosUtil {
         String numeroTelefone;
 
         while (true) {
-            System.out.print("Digite o número de telefone: ");
             numeroTelefone = sc.nextLine();
             try {
                 validadorClienteUtil.validarTelefone(numeroTelefone);
@@ -68,6 +80,21 @@ public class LeitorDadosUtil {
             }
         }
         return email;
+    }
+
+    public double lerSalario() {
+        double salario;
+        while (true) {
+            System.out.print("Informe o valor do salário: ");
+            salario = sc.nextDouble();
+            try {
+                validadorClienteUtil.validarSalario(salario);
+                break;
+            } catch (IllegalArgumentException erro) {
+                System.out.println(erro.getMessage());
+            }
+        }
+        return salario;
     }
 
     public String lerCpf() {

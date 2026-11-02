@@ -10,17 +10,17 @@ import java.util.Properties;
 public class ConexaoBanco {
 
     public static Connection obterConexao() {
-        try (InputStream acessoDB = ConexaoBanco.class.getClassLoader().getResourceAsStream("config/database.properties")) {
+        try (InputStream acessoDB = ConexaoBanco.class.getClassLoader()
+                .getResourceAsStream("config/database.properties")) {
 
             Properties propriedasUsuario = new Properties();
             propriedasUsuario.load(acessoDB);
 
             String url = propriedasUsuario.getProperty("db.url");
-            String usario = propriedasUsuario.getProperty("db.user");
+            String usuario = propriedasUsuario.getProperty("db.user");
             String senha = propriedasUsuario.getProperty("db.password");
 
-            return DriverManager.getConnection(url, usario, senha);
-
+            return DriverManager.getConnection(url, usuario, senha);
 
         } catch (SQLException e) {
             System.out.println("Erro de banco de dados: " + e.getMessage());

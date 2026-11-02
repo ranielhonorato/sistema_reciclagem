@@ -1,14 +1,5 @@
-import entities.Endereco;
-import entities.PessoaFisica;
-import entities.Telefone;
 import menu.MenuCadastroCliente;
 import menu.MenuPrincipal;
-import repository.EnderecoRepository;
-import repository.PessoaFisicaRepository;
-import repository.TelefoneRepository;
-import service.PessoaFisicaService;
-
-import static util.LeitorDadosUtil.sc;
 
 public class Main {
     public static void main(String[] args) {

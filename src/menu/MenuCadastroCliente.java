@@ -14,7 +14,6 @@ import service.PessoaJuridicaService;
 import util.LeitorDadosUtil;
 import util.ValidadorClienteUtil;
 
-import java.sql.SQLOutput;
 import java.time.LocalDate;
 
 import static util.LeitorDadosUtil.sc;

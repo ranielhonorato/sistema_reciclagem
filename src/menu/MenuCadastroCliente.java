@@ -12,7 +12,7 @@ import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 import util.LeitorDadosUtil;
-import util.ValidadorClienteUtil;
+import util.ValidadorDadosUtil;
 
 import java.time.LocalDate;
 
@@ -28,7 +28,7 @@ public class MenuCadastroCliente {
         PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
         PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
         EnderecoService enderecoService = new EnderecoService();
-        ValidadorClienteUtil validadorClienteUtil = new ValidadorClienteUtil();
+        ValidadorDadosUtil validadorClienteUtil = new ValidadorDadosUtil();
         LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil(pessoaFisicaService, pessoaJuridicaService, enderecoService, validadorClienteUtil);
 
         Endereco endereco = null;

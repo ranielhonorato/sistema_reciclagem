@@ -4,7 +4,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-public class ValidadorClienteUtil {
+public class ValidadorDadosUtil {
 
     public void validarSalario(double salario) {
         double maximo = 100000;

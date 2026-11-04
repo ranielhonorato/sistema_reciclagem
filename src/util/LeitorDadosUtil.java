@@ -19,18 +19,18 @@ public class LeitorDadosUtil {
     private final PessoaFisicaService pessoaFisicaService;
     private final PessoaJuridicaService pessoaJuridicaService;
     private final EnderecoService enderecoService;
-    private final ValidadorClienteUtil validadorClienteUtil;
+    private final ValidadorDadosUtil validadorClienteUtil;
 
     public LeitorDadosUtil() {
         this(
             new PessoaFisicaService(new PessoaFisicaRepository(new TelefoneRepository(), new EnderecoRepository())),
             new PessoaJuridicaService(new PessoaJuridicaRepository(new TelefoneRepository(), new EnderecoRepository())),
             new EnderecoService(),
-            new ValidadorClienteUtil()
+            new ValidadorDadosUtil()
         );
     }
     
-    public LeitorDadosUtil(PessoaFisicaService pessoaFisicaService, PessoaJuridicaService pessoaJuridicaService, EnderecoService enderecoService, ValidadorClienteUtil validadorClienteUtil) {
+    public LeitorDadosUtil(PessoaFisicaService pessoaFisicaService, PessoaJuridicaService pessoaJuridicaService, EnderecoService enderecoService, ValidadorDadosUtil validadorClienteUtil) {
         this.pessoaFisicaService = pessoaFisicaService;
         this.pessoaJuridicaService = pessoaJuridicaService;
         this.enderecoService = enderecoService;

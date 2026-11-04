@@ -42,7 +42,7 @@ public class PessoaFisicaRepository {
                 }
 
                 telefoneRepository.salvar(pf, idGerado, conexao);
-                enderecoRepository.salvar(pf, idGerado,conexao);
+                enderecoRepository.salvar(pf, idGerado, conexao);
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
 
@@ -60,26 +60,26 @@ public class PessoaFisicaRepository {
         }
     }
 
-    public void deletarPessoaFisica(Integer id){
+    public void deletarPessoaFisica(Integer id) {
 
         String sql = "DELETE FROM tb_pessoa_fisica WHERE id = ?";
 
-        try(Connection conexao = ConexaoBanco.obterConexao()){
-            if (conexao == null){
+        try (Connection conexao = ConexaoBanco.obterConexao()) {
+            if (conexao == null) {
                 throw new IllegalStateException("A conexão com o banco não pode ser nula.");
             }
-            try (PreparedStatement stm = conexao.prepareStatement(sql)){
+            try (PreparedStatement stm = conexao.prepareStatement(sql)) {
 
                 stm.setInt(1, id);
                 stm.executeUpdate();
 
                 System.out.println("Excluído com sucesso! ");
 
-            } catch (SQLException e){
+            } catch (SQLException e) {
                 System.out.println("Erro no statment: " + e.getMessage());
             }
 
-        } catch (SQLException e){
+        } catch (SQLException e) {
             System.out.println("Erro de conexão: " + e.getMessage());
         }
     }
@@ -88,7 +88,7 @@ public class PessoaFisicaRepository {
         PessoaFisica pf = new PessoaFisica();
         Endereco endereco = new Endereco();
         Telefone telefone = new Telefone();
-        
+
         String sql = "select * from tb_pessoa_fisica join tb_telefone on tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica join tb_endereco on tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica where tb_pessoa_fisica.id = ?";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
@@ -100,38 +100,39 @@ public class PessoaFisicaRepository {
 
                 stm.setInt(1, id);
                 try (ResultSet result = stm.executeQuery()) {
-                    if (result.next()) {
-                        String nome = result.getString("nome");
-                        LocalDate dataNascimento = result.getDate("data_nascimento").toLocalDate();
-                        String cpf = result.getString("cpf");
-                        String numeroTelefone = result.getString("telefone");
-                        String email = result.getString("email");
-                        String rua = result.getString("rua");
-                        String bairro = result.getString("bairro");
-                        String cep = result.getString("cep");
-                        
-                        telefone = new Telefone(numeroTelefone);
-                        endereco = new Endereco(rua, bairro, cep);
-                        pf = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
-                    }
+                        if (result.next()) {
+                            Integer idBuscado = result.getInt("id");
+                            String nome = result.getString("nome");
+                            LocalDate dataNascimento = result.getDate("data_nascimento").toLocalDate();
+                            String cpf = result.getString("cpf");
+                            String numeroTelefone = result.getString("telefone");
+                            String email = result.getString("email");
+                            String rua = result.getString("rua");
+                            String bairro = result.getString("bairro");
+                            String cep = result.getString("cep");
+
+                            telefone = new Telefone(numeroTelefone);
+                            endereco = new Endereco(rua, bairro, cep);
+                            pf = new PessoaFisica(idBuscado, nome, dataNascimento, cpf, telefone, email, endereco);
+                        }
                 } catch (SQLException e) {
-                    System.out.println("Erro na consulta: " + e.getMessage());
-                }
-            } catch (SQLException e) {
-                System.out.println("Erro no statment: " + e.getMessage());
+                System.out.println("Erro na consulta: " + e.getMessage());
             }
         } catch (SQLException e) {
-            System.out.println("Erro conexão: " + e.getMessage());
+            System.out.println("Erro no statment: " + e.getMessage());
         }
-        return pf;
+    } catch (SQLException e){
+        System.out.println("Erro conexão: " + e.getMessage());
+    } return pf;
     }
 
     public List<Pessoa> listarPessoasFisica() {
         List<Pessoa> listaPessoaFisica = new ArrayList<>();
-        String sql = "SELECT tb_pessoa_fisica.id AS id_pessoa_fisica, nome, data_nascimento, cpf, email, telefone, rua, bairro, cep " +
-                     "FROM tb_pessoa_fisica " +
-                     "JOIN tb_telefone ON tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica " +
-                     "JOIN tb_endereco ON tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica";
+        String sql = "SELECT tb_pessoa_fisica.id AS id_pessoa_fisica, nome, data_nascimento, cpf, email, telefone, rua, bairro, cep "
+                +
+                "FROM tb_pessoa_fisica " +
+                "JOIN tb_telefone ON tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica " +
+                "JOIN tb_endereco ON tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {
@@ -155,7 +156,7 @@ public class PessoaFisicaRepository {
 
                         Endereco endereco = new Endereco(rua, bairro, cep);
                         Telefone telefone = new Telefone(numeroTelefone);
-                        PessoaFisica pf = new PessoaFisica(id,nome, dataNascimento, cpf, telefone, email, endereco);
+                        PessoaFisica pf = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
                         listaPessoaFisica.add(pf);
                     }
 

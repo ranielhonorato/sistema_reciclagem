@@ -31,7 +31,7 @@ public class PessoaFisica extends Pessoa {
 
     @Override
     public String toString() {
-        return String.format("ID: %d | Nome: %s | CPF: %s | Nasc: %s | E-mail: %s | Telefone %s | Endereço %s",
+        return String.format("ID: %d | Nome: %s | CPF: %s | Data nasc: %s | E-mail: %s | Telefone %s | Endereço %s",
                 getIdPessoa(), getNome(), cpf, dataNascimento, getEmail(), getTelefone(), getEndereco());
     }
 

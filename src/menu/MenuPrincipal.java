@@ -15,6 +15,7 @@ public class MenuPrincipal {
                 opcao = sc.nextLine();
 
                 if (opcao.equals("1")) {
+                    MenuCliente.executar();
                     MenuCadastroCliente.executar();
                 } else if (opcao.equals("2")) {
                     MenuOperacoes.executar();

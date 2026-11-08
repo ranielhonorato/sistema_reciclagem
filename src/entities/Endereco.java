@@ -15,6 +15,10 @@ public class Endereco {
         this.cep = cep;
     }
 
+    public Integer getId(){
+        return idEndereco;
+    }
+
     public String getRua() {
         return rua;
     }

@@ -1,4 +1,4 @@
-import menu.MenuCadastroCliente;
+import menu.MenuCliente;
 import menu.MenuPrincipal;
 
 public class Main {
@@ -8,7 +8,7 @@ public class Main {
         do {
             opcaoMenuPrincipal = MenuPrincipal.executar();
             if (opcaoMenuPrincipal.equals("1")) {
-                Integer opcaoMenuCliente = MenuCadastroCliente.executar();
+                Integer opcaoMenuCliente = MenuCliente.executar();
             }
         } while (!opcaoMenuPrincipal.equals("0"));
     }

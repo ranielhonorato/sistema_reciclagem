@@ -14,7 +14,7 @@ public class MenuPrincipal {
                 opcao = sc.nextLine();
 
                 if (opcao.equals("1")) {
-                    MenuCadastroCliente.executar();
+                    MenuCliente.executar();
                 }
             } catch (IllegalArgumentException e) {
                 System.out.println("Erro: " + e.getMessage());

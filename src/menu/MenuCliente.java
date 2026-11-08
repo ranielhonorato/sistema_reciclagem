@@ -18,18 +18,21 @@ import java.time.LocalDate;
 
 import static util.LeitorDadosUtil.sc;
 
-public class MenuCadastroCliente {
+public class MenuCliente {
 
     public static Integer executar() {
         TelefoneRepository telefoneRepository = new TelefoneRepository();
         EnderecoRepository enderecoRepository = new EnderecoRepository();
-        PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefoneRepository, enderecoRepository);
-        PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository(telefoneRepository, enderecoRepository);
+        PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefoneRepository,
+                enderecoRepository);
+        PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository(telefoneRepository,
+                enderecoRepository);
         PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
         PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
         EnderecoService enderecoService = new EnderecoService();
         ValidadorDadosUtil validadorClienteUtil = new ValidadorDadosUtil();
-        LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil(pessoaFisicaService, pessoaJuridicaService, enderecoService, validadorClienteUtil);
+        LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil(pessoaFisicaService, pessoaJuridicaService,
+                enderecoService, validadorClienteUtil);
 
         Endereco endereco = null;
         Telefone telefone = null;
@@ -54,7 +57,7 @@ public class MenuCadastroCliente {
                 System.out.println("Opção inválida! Tente novamente.");
             }
 
-        } while (escolhaMenu < 1 || escolhaMenu > totalOpcoes );
+        } while (escolhaMenu < 1 || escolhaMenu > totalOpcoes);
 
         if (escolhaMenu == 0) {
             return escolhaMenu;
@@ -86,9 +89,19 @@ public class MenuCadastroCliente {
         }
 
         if (escolhaMenu == 3) {
-            System.out.println("Digite o ID da pessoa que esta procurando: ");
+            System.out.println("Digite o ID do cliente que esta procurando: ");
             Integer idProcurado = Integer.parseInt(sc.nextLine());
-            System.out.println(pessoaFisicaService.buscarPorId(idProcurado));
+
+            PessoaFisica pf = pessoaFisicaService.buscarPorId(idProcurado);
+            PessoaJuridica pj = pessoaJuridicaService.buscarPorId(idProcurado);
+            
+                if (pf != null) {
+                    System.out.println(pf);
+                } else if (pj != null){
+                    System.out.println(pj);
+                } else {
+                    System.out.println("Cliente com ID " + idProcurado + " não encontrado!");
+                }
         }
 
         if (escolhaMenu == 4) {
@@ -96,7 +109,7 @@ public class MenuCadastroCliente {
             pessoaFisicaService.listarPessoasFisicas().forEach(System.out::println);
         }
 
-        if (escolhaMenu == 5){
+        if (escolhaMenu == 5) {
             System.out.println("Digite o ID do cliente que deseja deletar");
             int deletarId = Integer.parseInt(sc.nextLine());
             pessoaFisicaService.deletarPessoaFisica(deletarId);
@@ -105,4 +118,3 @@ public class MenuCadastroCliente {
         return escolhaMenu;
     }
 }
-

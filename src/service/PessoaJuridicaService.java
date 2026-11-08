@@ -13,4 +13,8 @@ public class PessoaJuridicaService {
     public void salvarPessoaJuridica(PessoaJuridica pessoaJuridica) {
         pessoaJuridicaRepository.salvar(pessoaJuridica);
     }
+
+    public PessoaJuridica buscarPorId(Integer id){
+        return pessoaJuridicaRepository.buscarPorId(id);
+    }
 }

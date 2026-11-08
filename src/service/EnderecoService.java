@@ -1,9 +1,6 @@
 package service;
 
-import repository.EnderecoRepository;
-
 public class EnderecoService {
-    private final EnderecoRepository enderecoRepository = new EnderecoRepository();
 
     public void validarNomeRua(String nomeRua) {
         if (nomeRua.isBlank()) {

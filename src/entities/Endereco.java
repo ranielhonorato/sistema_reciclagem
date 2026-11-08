@@ -1,7 +1,7 @@
 package entities;
 
 public class Endereco {
-    private int idEndereco;
+    private Integer idEndereco;
     private String rua;
     private String bairro;
     private String cep;

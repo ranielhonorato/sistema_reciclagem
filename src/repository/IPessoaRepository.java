@@ -6,7 +6,7 @@ public interface IPessoaRepository<T> {
 
     void salvar(T pessoa);
 
-    void deletarPorId(Integer id);
+    boolean deletarPorId(Integer id);
 
     T buscarPorId(Integer id);
 

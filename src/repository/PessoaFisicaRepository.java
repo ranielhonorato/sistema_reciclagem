@@ -37,6 +37,8 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
                 try (ResultSet rs = stm.getGeneratedKeys()) {
                     if (rs.next()) {
                         idGerado = rs.getInt(1);
+                    } else{
+                        throw new SQLException("Não foi possível gerar o ID");
                     }
                 }
 
@@ -52,7 +54,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
                 } catch (SQLException ex) {
                     System.out.println("Erro ao realizar rollback: " + ex.getMessage());
                 }
-                System.out.println("erro: " + e.getMessage());
+                System.out.println("Erro ao salvar cliente: " + e.getMessage());
             }
         } catch (SQLException e) {
             System.out.println("Erro de conexão: " + e.getMessage());
@@ -60,13 +62,13 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
     }
 
     @Override
-    public void deletarPorId(Integer id) {
+    public boolean deletarPorId(Integer id) {
 
         String tabela = "tb_pessoa_fisica";
         String sql = "DELETE FROM tb_pessoa_fisica WHERE id = ?";
-
+        
         if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
-            return;
+            return false;
         }
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
@@ -88,6 +90,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
         } catch (SQLException e) {
             System.out.println("Erro de conexão: " + e.getMessage());
         }
+        return true;
     }
 
     @Override
@@ -142,7 +145,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
 
     @Override
     public List<PessoaFisica> listar() {
-        List<PessoaFisica> listaPessoaFisica = new ArrayList<>();
+        List<PessoaFisica> listapf = new ArrayList<>();
         String sql = "SELECT tb_pessoa_fisica.id AS id_pessoa_fisica, nome, data_nascimento, cpf, email, telefone, rua, bairro, cep "
                 +
                 "FROM tb_pessoa_fisica " +
@@ -172,7 +175,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
                         Endereco endereco = new Endereco(rua, bairro, cep);
                         Telefone telefone = new Telefone(numeroTelefone);
                         PessoaFisica pf = new PessoaFisica(id, nome, dataNascimento, cpf, telefone, email, endereco);
-                        listaPessoaFisica.add(pf);
+                        listapf.add(pf);
                     }
 
                 } catch (SQLException e) {
@@ -184,6 +187,6 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
         } catch (SQLException e) {
             System.out.println("Erro conexão: " + e.getMessage());
         }
-        return listaPessoaFisica;
+        return listapf;
     }
 }

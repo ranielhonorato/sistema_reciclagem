@@ -12,7 +12,7 @@ public class PessoaFisicaService {
         this.pessoaFisicaRepository = pessoaFisicaRepository;
     }
 
-    public void salvarPessoaFisica(PessoaFisica pessoaFisica) {
+    public void salvar(PessoaFisica pessoaFisica) {
         pessoaFisicaRepository.salvar(pessoaFisica);
     }
 
@@ -20,12 +20,12 @@ public class PessoaFisicaService {
         return pessoaFisicaRepository.buscarPorId(id);
     }
 
-    public List<?> listarPessoasFisicas(){
+    public List<PessoaFisica> listar(){
         return pessoaFisicaRepository.listar();
     }
 
-    public void deletarPessoaFisica(Integer id){
-        pessoaFisicaRepository.deletarPorId(id);
+    public boolean deletarPorId(Integer id){
+        return pessoaFisicaRepository.deletarPorId(id);
     }
 
 }

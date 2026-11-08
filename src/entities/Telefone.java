@@ -1,13 +1,17 @@
 package entities;
 
 public class Telefone {
-    private int id;
+    private Integer idTelefone;
     private String numero;
 
     public Telefone(){}
 
     public Telefone(String numero) {
         this.numero = numero;
+    }
+
+    public Integer getId(){
+        return idTelefone;
     }
 
     public String getNumero() {

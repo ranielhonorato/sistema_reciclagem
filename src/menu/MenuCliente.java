@@ -81,7 +81,7 @@ public class MenuCliente {
 
             if (escolhaMenu == 1) {
                 PessoaFisica pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
-                pessoaFisicaService.salvarPessoaFisica(pessoaFisica);
+                pessoaFisicaService.salvar(pessoaFisica);
             } else {
                 PessoaJuridica pessoaJuridica = new PessoaJuridica(nome, cnpj, telefone, email, endereco);
                 pessoaJuridicaService.salvarPessoaJuridica(pessoaJuridica);
@@ -94,25 +94,34 @@ public class MenuCliente {
 
             PessoaFisica pf = pessoaFisicaService.buscarPorId(idProcurado);
             PessoaJuridica pj = pessoaJuridicaService.buscarPorId(idProcurado);
-            
-                if (pf != null) {
-                    System.out.println(pf);
-                } else if (pj != null){
-                    System.out.println(pj);
-                } else {
-                    System.out.println("Cliente com ID " + idProcurado + " não encontrado!");
-                }
+
+            if (pf != null) {
+                System.out.println(pf);
+            } else if (pj != null) {
+                System.out.println(pj);
+            } else {
+                System.out.println("Cliente com ID " + idProcurado + " não encontrado!");
+            }
         }
 
         if (escolhaMenu == 4) {
-            System.out.println("Clientes: ");
-            pessoaFisicaService.listarPessoasFisicas().forEach(System.out::println);
+            if (!pessoaFisicaService.listar().isEmpty() || !pessoaJuridicaRepository.listar().isEmpty()) {
+                System.out.println("Clientes: ");
+                pessoaFisicaService.listar().forEach(System.out::println);
+            } else {
+                System.out.println("Não existem clientes cadastrados no banco de dados.");
+            }
         }
 
         if (escolhaMenu == 5) {
             System.out.println("Digite o ID do cliente que deseja deletar");
             int deletarId = Integer.parseInt(sc.nextLine());
-            pessoaFisicaService.deletarPessoaFisica(deletarId);
+            if(pessoaFisicaService.deletarPorId(deletarId) == true || pessoaJuridicaService.deletarPorId(deletarId) == true){
+                pessoaFisicaService.deletarPorId(deletarId);
+                pessoaJuridicaService.deletarPorId(deletarId);
+            } else {
+                System.out.println("ID: " + deletarId + " não encontrado!");
+            }
         }
 
         return escolhaMenu;

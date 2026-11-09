@@ -1,7 +1,7 @@
 package entities;
 
 public class Endereco {
-    private int idEndereco;
+    private Integer idEndereco;
     private String rua;
     private String bairro;
     private String cep;
@@ -27,6 +27,11 @@ public class Endereco {
     public void setIdEndereco(int idEndereco) {
         this.idEndereco = idEndereco;
     }
+
+    public Integer getId(){
+        return idEndereco;
+    }
+
 
     public String getRua() {
         return rua;

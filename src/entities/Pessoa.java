@@ -1,7 +1,7 @@
 package entities;
 
 public abstract class Pessoa {
-    private Integer id;
+    private  Integer id;
     private String nome;
     private Telefone telefone;
     private String email;
@@ -24,7 +24,7 @@ public abstract class Pessoa {
         this.endereco = endereco;
     }
 
-    public int getIdPessoa() {
+    public Integer getIdPessoa() {
         return id;
     }
 

@@ -1,6 +1,5 @@
 package service;
 
-import entities.Pessoa;
 import entities.PessoaFisica;
 import repository.PessoaFisicaRepository;
 
@@ -13,7 +12,7 @@ public class PessoaFisicaService {
         this.pessoaFisicaRepository = pessoaFisicaRepository;
     }
 
-    public void salvarPessoaFisica(PessoaFisica pessoaFisica) {
+    public void salvar(PessoaFisica pessoaFisica) {
         pessoaFisicaRepository.salvar(pessoaFisica);
     }
 
@@ -21,11 +20,12 @@ public class PessoaFisicaService {
         return pessoaFisicaRepository.buscarPorId(id);
     }
 
-    public List<Pessoa> listarPessoasFisicas(){
-        return pessoaFisicaRepository.listarPessoasFisica();
+    public List<PessoaFisica> listar(){
+        return pessoaFisicaRepository.listar();
     }
 
-    public void deletarPessoaFisica(Integer id){
-        pessoaFisicaRepository.deletarPessoaFisica(id);
+    public boolean deletarPorId(Integer id){
+        return pessoaFisicaRepository.deletarPorId(id);
     }
+
 }

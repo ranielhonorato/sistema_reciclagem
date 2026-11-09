@@ -1,10 +1,20 @@
 package util;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+<<<<<<<< HEAD:src/util/Validador.java
 public class Validador {
+========
+import conexao.ConexaoBanco;
+
+public class ValidadorDadosUtil {
+>>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java
 
     public void validarSalario(double salario) {
         double maximo = 100000;
@@ -19,7 +29,10 @@ public class Validador {
         }
     }
 
+<<<<<<<< HEAD:src/util/Validador.java
     
+========
+>>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java
     public void validarNome(String nome) {
         if (nome == null) {
             throw new IllegalArgumentException("O nome não pode ser nulo!");
@@ -34,7 +47,6 @@ public class Validador {
         }
     }
 
-
     public void validarEmail(String email) {
         String emailLimpo = email.trim();
         if (!emailLimpo.matches("^[a-zA-Z0-9.+_%-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
@@ -42,14 +54,12 @@ public class Validador {
         }
     }
 
-
     public void validarTelefone(String telefone) {
         String telefoneLimpo = telefone.trim();
         if (!telefoneLimpo.matches("[0-9]{11}")) {
             throw new IllegalArgumentException("Telefone inválido, digite um numero válido ex: (99) 9 9999-9999");
         }
     }
-
 
     public void validarCpf(String cpf) {
         if (cpf == null) {
@@ -65,7 +75,6 @@ public class Validador {
         }
     }
 
-
     public void validarCnpj(String cnpj) {
         if (cnpj == null) {
             throw new IllegalArgumentException("CNPJ inválido, digite os 14 digitos do seu CNPJ!");
@@ -80,11 +89,11 @@ public class Validador {
         }
     }
 
-
     public static boolean isString(Object obj) {
         return obj != null && obj instanceof String;
     }
 
+<<<<<<<< HEAD:src/util/Validador.java
 
     public static boolean isNumeric(String str) {
     if (str == null || str.isEmpty()) {
@@ -99,6 +108,8 @@ public class Validador {
 }
     
 
+========
+>>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java
     public LocalDate validarData(String data) {
         DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         try {
@@ -108,6 +119,7 @@ public class Validador {
         }
     }
 
+<<<<<<<< HEAD:src/util/Validador.java
 
     public static void validarEstado(String estado) {
      if (estado == null || estado.isBlank()) {
@@ -187,3 +199,26 @@ public class Validador {
     }
 }
 
+========
+    public static boolean verificarIdBancoDados(Integer id, String tabela) {
+        String sqlVerificarId = "SELECT id FROM " + tabela + " WHERE id = ?";
+        try (Connection conexao = ConexaoBanco.obterConexao()) {
+
+            try (PreparedStatement stmChecar = conexao.prepareStatement(sqlVerificarId)) {
+                stmChecar.setInt(1, id);
+                ResultSet rs = stmChecar.executeQuery();
+
+                if (rs.next() == false) {
+                    return false;
+                }
+
+            } catch (SQLException e) {
+                System.out.println("Erro ao buscar ID " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro de conexão com o banco: " + e.getMessage());
+        }
+        return true;
+    }
+}
+>>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java

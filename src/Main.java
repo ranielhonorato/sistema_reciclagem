@@ -8,7 +8,7 @@ public class Main {
         do {
             opcaoMenuPrincipal = MenuPrincipal.executar();
             if (opcaoMenuPrincipal.equals("1")) {
-                Integer opcaoMenuCliente = MenuCliente.executar();
+                MenuCliente.executar();
             }
         } while (!opcaoMenuPrincipal.equals("0"));
     }

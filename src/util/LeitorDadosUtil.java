@@ -5,13 +5,6 @@ import entities.EnderecoFuncionario;
 import entities.Funcionario;
 import entities.Telefone;
 import entities.TelefoneFuncionario;
-import repository.EnderecoRepository;
-import repository.PessoaFisicaRepository;
-import repository.PessoaJuridicaRepository;
-import repository.TelefoneRepository;
-import service.EnderecoService;
-import service.PessoaFisicaService;
-import service.PessoaJuridicaService;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -19,34 +12,18 @@ import java.util.Scanner;
 
 public class LeitorDadosUtil {
     public static Scanner sc = new Scanner(System.in);
-    private final PessoaFisicaService pessoaFisicaService;
-    private final PessoaJuridicaService pessoaJuridicaService;
-    private final EnderecoService enderecoService;
-    private final ValidadorDadosUtil validadorClienteUtil;
+    private final ValidadorDadosUtil ValidadorDadosUtilClienteUtil;
 
     public LeitorDadosUtil() {
-        this(
-            new PessoaFisicaService(new PessoaFisicaRepository(new TelefoneRepository(), new EnderecoRepository())),
-            new PessoaJuridicaService(new PessoaJuridicaRepository(new TelefoneRepository(), new EnderecoRepository())),
-            new EnderecoService(),
-            new ValidadorDadosUtil()
-        );
+        this.ValidadorDadosUtilClienteUtil = new ValidadorDadosUtil();
     }
-    
-    public LeitorDadosUtil(PessoaFisicaService pessoaFisicaService, PessoaJuridicaService pessoaJuridicaService, EnderecoService enderecoService, ValidadorDadosUtil validadorClienteUtil) {
-        this.pessoaFisicaService = pessoaFisicaService;
-        this.pessoaJuridicaService = pessoaJuridicaService;
-        this.enderecoService = enderecoService;
-        this.validadorClienteUtil = validadorClienteUtil;
-    }
-
 
     public String lerNome() {
         String nome;
         while (true) {
             nome = sc.nextLine();
             try {
-                validadorClienteUtil.validarNome(nome);
+                ValidadorDadosUtilClienteUtil.validarNome(nome);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -61,7 +38,7 @@ public class LeitorDadosUtil {
         while (true) {
             numeroTelefone = sc.nextLine();
             try {
-                validadorClienteUtil.validarTelefone(numeroTelefone);
+                ValidadorDadosUtilClienteUtil.validarTelefone(numeroTelefone);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -76,7 +53,7 @@ public class LeitorDadosUtil {
             System.out.print("Digite o seu e-mail: ");
             email = sc.nextLine();
             try {
-                validadorClienteUtil.validarEmail(email);
+                ValidadorDadosUtilClienteUtil.validarEmail(email);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -91,7 +68,7 @@ public class LeitorDadosUtil {
             System.out.print("Informe o valor do salário: ");
             salario = sc.nextDouble();
             try {
-                validadorClienteUtil.validarSalario(salario);
+                ValidadorDadosUtilClienteUtil.validarSalario(salario);
                 break;
             } catch (IllegalArgumentException erro) {
                 System.out.println(erro.getMessage());
@@ -107,7 +84,7 @@ public class LeitorDadosUtil {
             cpf = sc.nextLine();
 
             try {
-                validadorClienteUtil.validarCpf(cpf);
+                ValidadorDadosUtilClienteUtil.validarCpf(cpf);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -123,7 +100,7 @@ public class LeitorDadosUtil {
             cnpj = sc.nextLine();
 
             try {
-                validadorClienteUtil.validarCnpj(cnpj);
+                ValidadorDadosUtilClienteUtil.validarCnpj(cnpj);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -140,15 +117,15 @@ public class LeitorDadosUtil {
             try {
                 System.out.print("Nome da rua: ");
                 nomeRua = sc.nextLine();
-                Validador.validarLogradouro(nomeRua);
+                ValidadorDadosUtil.validarLogradouro(nomeRua);
 
                 System.out.print("Nome do bairro: ");
                 nomeBairro = sc.nextLine();
-                Validador.validarBairro(nomeBairro);
+                ValidadorDadosUtil.validarBairro(nomeBairro);
 
                 System.out.print("Número do CEP: ");
                 numeroCep = sc.nextLine();
-                Validador.validarCep(numeroCep);
+                ValidadorDadosUtil.validarCep(numeroCep);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -165,9 +142,10 @@ public class LeitorDadosUtil {
         while (nomeCompleto == null) {
             System.out.print("Nome completo: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                validadorClienteUtil.validarNome(entrada);
+                ValidadorDadosUtilClienteUtil.validarNome(entrada);
                 nomeCompleto = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -177,9 +155,10 @@ public class LeitorDadosUtil {
         while (cpf == null) {
             System.out.print("CPF: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                validadorClienteUtil.validarCpf(entrada);
+                ValidadorDadosUtilClienteUtil.validarCpf(entrada);
                 cpf = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -189,7 +168,8 @@ public class LeitorDadosUtil {
         while (matricula == null) {
             System.out.print("Matrícula: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             if (!entrada.isBlank()) {
                 matricula = entrada;
             } else {
@@ -212,9 +192,10 @@ public class LeitorDadosUtil {
         while (logradouro == null) {
             System.out.print("Logradouro: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                Validador.validarLogradouro(entrada);
+                ValidadorDadosUtil.validarLogradouro(entrada);
                 logradouro = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -224,9 +205,10 @@ public class LeitorDadosUtil {
         while (numero == null) {
             System.out.print("Número da residência: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                Validador.validarNumeroResidencia(entrada);
+                ValidadorDadosUtil.validarNumeroResidencia(entrada);
                 numero = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -236,16 +218,18 @@ public class LeitorDadosUtil {
         while (complemento == null) {
             System.out.print("Complemento: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             complemento = entrada;
         }
 
         while (bairro == null) {
             System.out.print("Nome do bairro: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                Validador.validarBairro(entrada);
+                ValidadorDadosUtil.validarBairro(entrada);
                 bairro = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -255,16 +239,18 @@ public class LeitorDadosUtil {
         while (cidade == null) {
             System.out.print("Cidade: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             cidade = entrada;
         }
 
         while (estado == null) {
             System.out.print("Estado: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                Validador.validarEstado(entrada);
+                ValidadorDadosUtil.validarEstado(entrada);
                 estado = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -274,9 +260,10 @@ public class LeitorDadosUtil {
         while (cep == null) {
             System.out.print("Número do CEP: ");
             String entrada = sc.nextLine();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                Validador.validarCep(entrada);
+                ValidadorDadosUtil.validarCep(entrada);
                 cep = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -293,9 +280,10 @@ public class LeitorDadosUtil {
         while (numeroTelefone == null) {
             System.out.print("Número de telefone: ");
             String entrada = sc.next();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                validadorClienteUtil.validarTelefone(entrada);
+                ValidadorDadosUtilClienteUtil.validarTelefone(entrada);
                 numeroTelefone = entrada;
             } catch (Exception e) {
                 System.out.println(e.getMessage());
@@ -305,7 +293,8 @@ public class LeitorDadosUtil {
         while (matricula == null) {
             System.out.print("Informe o número da matricula: ");
             String entrada = sc.next();
-            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (entrada.trim().equalsIgnoreCase("sair"))
+                return null;
             matricula = entrada;
             break;
         }
@@ -318,7 +307,7 @@ public class LeitorDadosUtil {
             try {
                 System.out.print("Digite a data no formato [dd/MM/yyyy]: ");
                 data = sc.nextLine();
-                validadorClienteUtil.validarData(data);
+                ValidadorDadosUtilClienteUtil.validarData(data);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -329,4 +318,3 @@ public class LeitorDadosUtil {
         return LocalDate.parse(data, formatacaoData);
     }
 }
-

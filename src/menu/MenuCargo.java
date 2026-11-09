@@ -185,7 +185,7 @@ public class MenuCargo {
             }
 
             Cargo cargoSelecionado;
-            if (Validador.isNumeric(opcao)) {
+            if (ValidadorDadosUtil.isNumeric(opcao)) {
                 cargoSelecionado = cs.getCargoPorID(Integer.parseInt(opcao));
             } else {
                 cargoSelecionado = cs.getCargoPorNome(opcao);

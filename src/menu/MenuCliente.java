@@ -4,21 +4,17 @@ import entities.Endereco;
 import entities.PessoaFisica;
 import entities.PessoaJuridica;
 import entities.Telefone;
-import java.time.LocalDate;
 import repository.EnderecoRepository;
 import repository.PessoaFisicaRepository;
 import repository.PessoaJuridicaRepository;
 import repository.TelefoneRepository;
-import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 import util.LeitorDadosUtil;
-import util.ValidadorDadosUtil;
 
 import java.time.LocalDate;
 
 import static util.LeitorDadosUtil.sc;
-
 
 public class MenuCliente {
 
@@ -31,11 +27,7 @@ public class MenuCliente {
                 enderecoRepository);
         PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
         PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
-        EnderecoService enderecoService = new EnderecoService();
-        ValidadorDadosUtil validadorClienteUtil = new ValidadorDadosUtil();
-        LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil(pessoaFisicaService, pessoaJuridicaService,
-                enderecoService, validadorClienteUtil);
-
+        LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil();
 
         Endereco endereco = null;
         Telefone telefone = null;
@@ -59,12 +51,13 @@ public class MenuCliente {
             if (escolhaMenu > 5) {
                 System.out.println("Opção inválida! Tente novamente.");
             }
+            
+            if (escolhaMenu == 0) {
+                return 0;
+            }
 
         } while (escolhaMenu < 1 || escolhaMenu > totalOpcoes);
 
-        if (escolhaMenu == 0) {
-            return escolhaMenu;
-        }
 
         if (escolhaMenu == 1 || escolhaMenu == 2) {
             System.out.println("\n========== INICIANDO CADASTRO DO CLIENTE ==========");

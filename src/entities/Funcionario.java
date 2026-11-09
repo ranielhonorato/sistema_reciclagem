@@ -4,54 +4,93 @@ public class Funcionario {
     protected int idFuncionario;
     protected String nomeCompleto;
     protected String cpf;
-    protected Double salario;
     protected String matricula;
-    protected Endereco idEndereco;
-    protected Cargo idCargo;
-    protected Telefone idTelefone;
+    protected int idEndereco;
+    protected int idCargo;
 
     public Funcionario(){}
 
-    public Funcionario(int idFuncionario, String nomeCompleto, String cpf, Double salario, String matricula, Endereco idEndereco, Cargo idCargo, Telefone idTelefone) {
-        this.idFuncionario = idFuncionario;
+    public Funcionario(
+        String nomeCompleto, 
+        String cpf, 
+        String matricula, 
+        int idEndereco, 
+        int idCargo) {
+
         this.nomeCompleto = nomeCompleto;
         this.cpf = cpf;
-        this.salario = salario;
         this.matricula = matricula;
         this.idEndereco = idEndereco;
         this.idCargo = idCargo;
-        this.idTelefone = idTelefone;
     }
 
+    public Funcionario(
+        int idFuncionario,
+        String nomeCompleto,
+        String cpf,
+        String matricula,
+        int idEndereco,
+        int idCargo) {
+        this(nomeCompleto, cpf, matricula, idEndereco , idCargo);
+        this.idFuncionario = idFuncionario;
+    }
+
+    public Funcionario(
+        String nomeCompleto,
+        String cpf,
+        String matricula)
+        {
+        this.nomeCompleto = nomeCompleto;
+        this.cpf = cpf;
+        this.matricula = matricula;
+        }
+
     public int getIdFuncionario() {
-        return this.idFuncionario;
+        return idFuncionario;
+    }
+
+    public void setIdFuncionario(int idFuncionario) {
+        this.idFuncionario = idFuncionario;
     }
 
     public String getNomeCompleto() {
-        return this.nomeCompleto;
+        return nomeCompleto;
+    }
+
+    public void setNomeCompleto(String nomeCompleto) {
+        this.nomeCompleto = nomeCompleto;
     }
 
     public String getCpf() {
-        return this.cpf;
+        return cpf;
     }
 
-    public Double getSalario() {
-        return this.salario;
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
     }
+
 
     public String getMatricula() {
-        return this.matricula;
+        return matricula;
     }
 
-    public Endereco getIdEndereco() {
-        return this.idEndereco;
+    public void setMatricula(String matricula) {
+        this.matricula = matricula;
     }
 
-    public Cargo getIdCargo() {
-        return this.idCargo;
+    public int getIdEndereco() {
+        return idEndereco;
     }
 
-    public Telefone getIdTelefone() {
-        return this.idTelefone;
+    public void setIdEndereco(int idEndereco) {
+        this.idEndereco = idEndereco;
+    }
+
+    public int getIdCargo() {
+        return idCargo;
+    }
+
+    public void setIdCargo(int idCargo) {
+        this.idCargo = idCargo;
     }
 }

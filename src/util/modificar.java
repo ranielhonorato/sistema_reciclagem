@@ -1,7 +1,7 @@
 package util;
 
-public class modificar {
-    public modificar(){}
+public class Modificar {
+    public Modificar(){}
 
     public static void quebrarPorPalavras(String texto, int limite) {
         StringBuilder linha = new StringBuilder();

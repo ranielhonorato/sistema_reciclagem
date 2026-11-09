@@ -4,6 +4,7 @@ import entities.Endereco;
 import entities.PessoaFisica;
 import entities.PessoaJuridica;
 import entities.Telefone;
+import java.time.LocalDate;
 import repository.EnderecoRepository;
 import repository.PessoaFisicaRepository;
 import repository.PessoaJuridicaRepository;
@@ -11,12 +12,9 @@ import repository.TelefoneRepository;
 import service.EnderecoService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
-import util.LeitorDadosUtil;
-import util.ValidadorClienteUtil;
-
-import java.time.LocalDate;
-
-import static util.LeitorDadosUtil.sc;
+import util.LeitorDados;
+import static util.LeitorDados.sc;
+import util.Validador;
 
 public class MenuCadastroCliente {
 
@@ -28,8 +26,8 @@ public class MenuCadastroCliente {
         PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
         PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
         EnderecoService enderecoService = new EnderecoService();
-        ValidadorClienteUtil validadorClienteUtil = new ValidadorClienteUtil();
-        LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil(pessoaFisicaService, pessoaJuridicaService, enderecoService, validadorClienteUtil);
+        Validador validadorClienteUtil = new Validador();
+        LeitorDados leitorDadosUtil = new LeitorDados(pessoaFisicaService, pessoaJuridicaService, enderecoService, validadorClienteUtil);
 
         Endereco endereco = null;
         Telefone telefone = null;

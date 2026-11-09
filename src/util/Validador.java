@@ -4,7 +4,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-public class ValidadorClienteUtil {
+public class Validador {
 
     public void validarSalario(double salario) {
         double maximo = 100000;
@@ -19,7 +19,7 @@ public class ValidadorClienteUtil {
         }
     }
 
-
+    
     public void validarNome(String nome) {
         if (nome == null) {
             throw new IllegalArgumentException("O nome não pode ser nulo!");
@@ -85,7 +85,20 @@ public class ValidadorClienteUtil {
         return obj != null && obj instanceof String;
     }
 
+
+    public static boolean isNumeric(String str) {
+    if (str == null || str.isEmpty()) {
+        return false;
+    }
+    try {
+        Integer.parseInt(str);
+        return true;
+    } catch (NumberFormatException e) {
+        return false;
+    }
+}
     
+
     public LocalDate validarData(String data) {
         DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         try {
@@ -94,4 +107,83 @@ public class ValidadorClienteUtil {
             throw new IllegalArgumentException("Data inválida ou formato diferente de dd/MM/yyy!");
         }
     }
+
+
+    public static void validarEstado(String estado) {
+     if (estado == null || estado.isBlank()) {
+            throw new IllegalArgumentException("Estado (UF) é obrigatório.");
+        }
+        String uf = estado.trim().toUpperCase();
+        if (uf.length() != 2) {
+            throw new IllegalArgumentException("UF deve ter 2 letras. Recebido: " + estado);
+        }
+    }
+
+    
+    public void validarCEP(String cep) {
+        if (cep == null || cep.isBlank()) {
+            throw new IllegalArgumentException("CEP é obrigatório.");
+        }
+        String digitos = cep.replaceAll("\\D", "");
+        if (digitos.length() != 8) {
+            throw new IllegalArgumentException("CEP deve ter 8 dígitos. Recebido: " + cep);
+        }
+    }
+
+    
+    public static void validarLogradouro(String nomeRua) {
+        if (nomeRua.isBlank()) {
+            throw new IllegalArgumentException("Erro: O nome do Logradouro não pode ser vazio.");
+        }
+        String nomeRuaLimpo = nomeRua.trim();
+        if (!nomeRuaLimpo.matches("[a-zA-z0-9 ]+")){
+            throw new IllegalArgumentException("Erro: O nome do Logradouro possui caracteres inválidos.");
+        }
+    }
+
+
+    public static void validarBairro(String bairro) {
+        if (bairro.isBlank()) {
+            throw new IllegalArgumentException("Erro: O nome do bairro não pode ser vazio.");
+        }
+        String bairroLimpo = bairro.trim();
+        if (!bairroLimpo.matches("[a-zA-z0-9 ]+")){
+            throw new IllegalArgumentException("Erro: O nome do bairro possui caracteres inválidos.");
+        }
+    }
+
+
+    public static void validarCep(String cep) {
+        if (cep.isBlank()) {
+            throw new IllegalArgumentException("Erro: O cep não pode ser vazio.");
+        }
+        String cepLimpo = cep.trim();
+        if (!cepLimpo.matches("\\d{5}-?\\d{3}")){
+            throw new IllegalArgumentException("CEP inválido, digite um cep com 8 digitos ex: 00000-000 ou 00000000.");
+        }
+    }
+
+
+   public static String validarNumeroResidencia(String valor) {
+        if (valor == null) {
+            throw new IllegalArgumentException("Número não pode ser nulo.");
+        }
+
+        String normalizado = valor.trim().toUpperCase();
+
+        if (normalizado.equals("SN")) {
+            return "SN";
+        }
+
+        if (normalizado.matches("\\d+")) {
+            int numero = Integer.parseInt(normalizado);
+            if (numero > 0) {
+                return String.valueOf(numero);
+            }
+            throw new IllegalArgumentException("Número deve ser maior que zero.");
+        }
+
+        throw new IllegalArgumentException("Número inválido. Informe um inteiro positivo ou \"SN\".");
+    }
 }
+

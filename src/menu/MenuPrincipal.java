@@ -1,6 +1,6 @@
 package menu;
 
-import static util.LeitorDadosUtil.sc;
+import static util.LeitorDados.sc;
 
 public class MenuPrincipal {
     public static String executar() {

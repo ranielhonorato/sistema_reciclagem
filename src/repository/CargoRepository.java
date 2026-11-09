@@ -2,6 +2,7 @@ package repository;
 
 import conexao.ConexaoBanco;
 import entities.Cargo;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,7 @@ public class CargoRepository {
         String sql = "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES (?, ?, ?)";
 
         try (Connection conn = ConexaoBanco.obterConexao();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, cargo.getNomeCargo());
             pstmt.setDouble(2, cargo.getValorSalario());
@@ -35,11 +36,12 @@ public class CargoRepository {
         }
     }
 
-    public Cargo getCargo(int idCargo) {
+    
+    public Cargo getCargoPorID(int idCargo) {
         String sql = "SELECT idCargo, nomeCargo, valorSalario, descricao FROM Cargo WHERE idCargo = ?";
 
         try (Connection conn = ConexaoBanco.obterConexao();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, idCargo);
 
@@ -54,11 +56,35 @@ public class CargoRepository {
                 }
             }
         } catch (SQLException erro) {
-            throw new RuntimeException("Erro ao buscar cargo: " + erro.getMessage(), erro);
+            throw new RuntimeException("Erro ao buscar cargo: " + erro.getMessage());
         }
         return null;
     }
 
+
+    public Cargo getCargoPorNome(String nomeCargo){
+         String sql = "SELECT idCargo, nomeCargo, valorSalario, descricao FROM Cargo WHERE nomeCargo = ?";
+
+        try (Connection conn = ConexaoBanco.obterConexao();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, nomeCargo);
+
+            try (ResultSet resultado = pstmt.executeQuery()) {
+                if (resultado.next()) {
+                    return new Cargo(
+                        resultado.getInt("idCargo"),
+                        resultado.getString("nomeCargo"),
+                        resultado.getDouble("valorSalario"),
+                        resultado.getString("descricao")
+                    );
+                }
+            }
+        } catch (SQLException erro) {
+            throw new RuntimeException("Erro ao buscar cargo: " + erro.getMessage());
+        }
+        return null;
+    }
 
     public List<Cargo> listarTodos() {
         String sql = "SELECT idCargo, nomeCargo, valorSalario, descricao FROM Cargo";
@@ -139,5 +165,7 @@ public class CargoRepository {
         } catch (SQLException erro) {
             throw new RuntimeException("Erro ao editar o salário do cargo: " + erro.getMessage(), erro);
         }
+    }
+    public static void main(String[] args) {
     }
 }

@@ -15,6 +15,19 @@ public class Endereco {
         this.cep = cep;
     }
 
+    public Endereco(int idEndereco, String rua, String bairro, String cep) {
+        this(rua, bairro, cep);
+        this.idEndereco = idEndereco;
+    }
+
+    public int getIdEndereco() {
+        return idEndereco;
+    }
+
+    public void setIdEndereco(int idEndereco) {
+        this.idEndereco = idEndereco;
+    }
+
     public String getRua() {
         return rua;
     }
@@ -37,10 +50,5 @@ public class Endereco {
 
     public void setCep(String cep) {
         this.cep = cep;
-    }
-
-    @Override
-    public String toString() {
-        return  String.format("Rua: %s | Bairro: %s | CEP: %s", rua, bairro, cep);
     }
 }

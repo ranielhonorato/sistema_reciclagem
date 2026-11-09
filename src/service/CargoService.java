@@ -1,7 +1,8 @@
 package service;
 
-import entities.Cargo;
 import java.util.List;
+
+import entities.Cargo;
 import repository.CargoRepository;
 
 public class CargoService {
@@ -27,8 +28,12 @@ public class CargoService {
         return cargoRepository.listarTodos();
     }
 
-    public Cargo getCargo(int idCargo) {
-        return cargoRepository.getCargo(idCargo);
+    public Cargo getCargoPorID(int idCargo) {
+        return cargoRepository.getCargoPorID(idCargo);
+    }
+
+    public Cargo getCargoPorNome(String nomeCargo){
+        return cargoRepository.getCargoPorNome(nomeCargo);
     }
 
     public boolean deletarCargo(int idCargo) {

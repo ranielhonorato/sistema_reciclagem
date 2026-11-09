@@ -1,7 +1,7 @@
 package menu;
 import service.CargoService;
 import service.FuncionarioService;
-import util.LeitorDados;
+import util.LeitorDadosUtil;
 import entities.Cargo;
 import entities.EnderecoFuncionario;
 import entities.Funcionario;
@@ -13,18 +13,17 @@ public class MenuCadastrarFuncionario {
         System.out.println("======================================================");
         System.out.println("                Cadastrando funcionário");
         System.out.println("======================================================");
-        LeitorDados leitor = new LeitorDados();
+        LeitorDadosUtil leitor = new LeitorDadosUtil();
         CargoService cs = new CargoService();
         MenuCargo mc = new MenuCargo();
         Funcionario funcionario = leitor.lerFuncionario();
         FuncionarioService fs = new FuncionarioService();
         EnderecoFuncionario enderFun = leitor.lerEnderecoFuncionario();
         TelefoneFuncionario TeleFun = leitor.lerTelefoneFuncionario();
-        Cargo cargo = mc.menuSelecionarCargo(); 
+        Cargo cargo = mc.menuSelecionarCargo();
 
-        
-
-
-        .cadastrarFuncionario(funcionario, enderFun, cargo);
-}
+        if (funcionario != null && enderFun != null && cargo != null) {
+            fs.cadastrarFuncionario(funcionario, enderFun, cargo);
+        }
+    }
 }

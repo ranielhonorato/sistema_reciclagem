@@ -1,7 +1,10 @@
 package util;
 
 import entities.Endereco;
+import entities.EnderecoFuncionario;
+import entities.Funcionario;
 import entities.Telefone;
+import entities.TelefoneFuncionario;
 import repository.EnderecoRepository;
 import repository.PessoaFisicaRepository;
 import repository.PessoaJuridicaRepository;
@@ -137,21 +140,176 @@ public class LeitorDadosUtil {
             try {
                 System.out.print("Nome da rua: ");
                 nomeRua = sc.nextLine();
-                enderecoService.validarNomeRua(nomeRua);
+                Validador.validarLogradouro(nomeRua);
 
                 System.out.print("Nome do bairro: ");
                 nomeBairro = sc.nextLine();
-                enderecoService.validarBairro(nomeBairro);
+                Validador.validarBairro(nomeBairro);
 
                 System.out.print("Número do CEP: ");
                 numeroCep = sc.nextLine();
-                enderecoService.validarCep(numeroCep);
+                Validador.validarCep(numeroCep);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
             }
         }
         return new Endereco(nomeRua, nomeBairro, numeroCep);
+    }
+
+    public Funcionario lerFuncionario() {
+        String nomeCompleto = null;
+        String cpf = null;
+        String matricula = null;
+
+        while (nomeCompleto == null) {
+            System.out.print("Nome completo: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                validadorClienteUtil.validarNome(entrada);
+                nomeCompleto = entrada;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (cpf == null) {
+            System.out.print("CPF: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                validadorClienteUtil.validarCpf(entrada);
+                cpf = entrada;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (matricula == null) {
+            System.out.print("Matrícula: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            if (!entrada.isBlank()) {
+                matricula = entrada;
+            } else {
+                System.out.println("A matrícula não pode ser vazia.");
+            }
+        }
+
+        return new Funcionario(nomeCompleto, cpf, matricula);
+    }
+
+    public EnderecoFuncionario lerEnderecoFuncionario() {
+        String logradouro = null;
+        String numero = null;
+        String complemento = null;
+        String bairro = null;
+        String cidade = null;
+        String estado = null;
+        String cep = null;
+
+        while (logradouro == null) {
+            System.out.print("Logradouro: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                Validador.validarLogradouro(entrada);
+                logradouro = entrada;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (numero == null) {
+            System.out.print("Número da residência: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                Validador.validarNumeroResidencia(entrada);
+                numero = entrada;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (complemento == null) {
+            System.out.print("Complemento: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            complemento = entrada;
+        }
+
+        while (bairro == null) {
+            System.out.print("Nome do bairro: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                Validador.validarBairro(entrada);
+                bairro = entrada;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (cidade == null) {
+            System.out.print("Cidade: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            cidade = entrada;
+        }
+
+        while (estado == null) {
+            System.out.print("Estado: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                Validador.validarEstado(entrada);
+                estado = entrada;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (cep == null) {
+            System.out.print("Número do CEP: ");
+            String entrada = sc.nextLine();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                Validador.validarCep(entrada);
+                cep = entrada;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        return new EnderecoFuncionario(logradouro, numero, complemento, bairro, cidade, estado, cep);
+    }
+
+    public TelefoneFuncionario lerTelefoneFuncionario() {
+        String numeroTelefone = null;
+        String matricula = null;
+
+        while (numeroTelefone == null) {
+            System.out.print("Número de telefone: ");
+            String entrada = sc.next();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            try {
+                validadorClienteUtil.validarTelefone(entrada);
+                numeroTelefone = entrada;
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (matricula == null) {
+            System.out.print("Informe o número da matricula: ");
+            String entrada = sc.next();
+            if (entrada.trim().equalsIgnoreCase("sair")) return null;
+            matricula = entrada;
+            break;
+        }
+        return new TelefoneFuncionario(matricula, numeroTelefone);
     }
 
     public LocalDate lerData() {

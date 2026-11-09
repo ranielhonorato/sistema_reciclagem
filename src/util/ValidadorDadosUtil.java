@@ -8,14 +8,9 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-<<<<<<<< HEAD:src/util/Validador.java
-public class Validador {
-========
 import conexao.ConexaoBanco;
 
 public class ValidadorDadosUtil {
->>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java
-
     public void validarSalario(double salario) {
         double maximo = 100000;
         double minimo = 1500;
@@ -29,10 +24,6 @@ public class ValidadorDadosUtil {
         }
     }
 
-<<<<<<<< HEAD:src/util/Validador.java
-    
-========
->>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java
     public void validarNome(String nome) {
         if (nome == null) {
             throw new IllegalArgumentException("O nome não pode ser nulo!");
@@ -93,36 +84,20 @@ public class ValidadorDadosUtil {
         return obj != null && obj instanceof String;
     }
 
-<<<<<<<< HEAD:src/util/Validador.java
-
     public static boolean isNumeric(String str) {
-    if (str == null || str.isEmpty()) {
-        return false;
-    }
-    try {
-        Integer.parseInt(str);
-        return true;
-    } catch (NumberFormatException e) {
-        return false;
-    }
-}
-    
-
-========
->>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java
-    public LocalDate validarData(String data) {
-        DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
         try {
-            return LocalDate.parse(data, formatacaoData);
-        } catch (DateTimeException e) {
-            throw new IllegalArgumentException("Data inválida ou formato diferente de dd/MM/yyy!");
+            Integer.parseInt(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 
-<<<<<<<< HEAD:src/util/Validador.java
-
     public static void validarEstado(String estado) {
-     if (estado == null || estado.isBlank()) {
+        if (estado == null || estado.isBlank()) {
             throw new IllegalArgumentException("Estado (UF) é obrigatório.");
         }
         String uf = estado.trim().toUpperCase();
@@ -131,7 +106,6 @@ public class ValidadorDadosUtil {
         }
     }
 
-    
     public void validarCEP(String cep) {
         if (cep == null || cep.isBlank()) {
             throw new IllegalArgumentException("CEP é obrigatório.");
@@ -142,41 +116,37 @@ public class ValidadorDadosUtil {
         }
     }
 
-    
     public static void validarLogradouro(String nomeRua) {
-        if (nomeRua.isBlank()) {
+        if (nomeRua == null || nomeRua.isBlank()) {
             throw new IllegalArgumentException("Erro: O nome do Logradouro não pode ser vazio.");
         }
         String nomeRuaLimpo = nomeRua.trim();
-        if (!nomeRuaLimpo.matches("[a-zA-z0-9 ]+")){
+        if (!nomeRuaLimpo.matches("[a-zA-z0-9 ]+")) {
             throw new IllegalArgumentException("Erro: O nome do Logradouro possui caracteres inválidos.");
         }
     }
 
-
     public static void validarBairro(String bairro) {
-        if (bairro.isBlank()) {
+        if (bairro == null || bairro.isBlank()) {
             throw new IllegalArgumentException("Erro: O nome do bairro não pode ser vazio.");
         }
         String bairroLimpo = bairro.trim();
-        if (!bairroLimpo.matches("[a-zA-z0-9 ]+")){
+        if (!bairroLimpo.matches("[a-zA-z0-9 ]+")) {
             throw new IllegalArgumentException("Erro: O nome do bairro possui caracteres inválidos.");
         }
     }
 
-
     public static void validarCep(String cep) {
-        if (cep.isBlank()) {
+        if (cep == null || cep.isBlank()) {
             throw new IllegalArgumentException("Erro: O cep não pode ser vazio.");
         }
         String cepLimpo = cep.trim();
-        if (!cepLimpo.matches("\\d{5}-?\\d{3}")){
+        if (!cepLimpo.matches("\\d{5}-?\\d{3}")) {
             throw new IllegalArgumentException("CEP inválido, digite um cep com 8 digitos ex: 00000-000 ou 00000000.");
         }
     }
 
-
-   public static String validarNumeroResidencia(String valor) {
+    public static String validarNumeroResidencia(String valor) {
         if (valor == null) {
             throw new IllegalArgumentException("Número não pode ser nulo.");
         }
@@ -197,28 +167,27 @@ public class ValidadorDadosUtil {
 
         throw new IllegalArgumentException("Número inválido. Informe um inteiro positivo ou \"SN\".");
     }
-}
 
-========
+    public LocalDate validarData(String data) {
+        DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        try {
+            return LocalDate.parse(data, formatacaoData);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("Data inválida ou formato diferente de dd/MM/yyy!");
+        }
+    }
+
     public static boolean verificarIdBancoDados(Integer id, String tabela) {
         String sqlVerificarId = "SELECT id FROM " + tabela + " WHERE id = ?";
         try (Connection conexao = ConexaoBanco.obterConexao()) {
-
             try (PreparedStatement stmChecar = conexao.prepareStatement(sqlVerificarId)) {
                 stmChecar.setInt(1, id);
                 ResultSet rs = stmChecar.executeQuery();
-
-                if (rs.next() == false) {
-                    return false;
-                }
-
-            } catch (SQLException e) {
-                System.out.println("Erro ao buscar ID " + e.getMessage());
+                return rs.next();
             }
         } catch (SQLException e) {
             System.out.println("Erro de conexão com o banco: " + e.getMessage());
+            return false;
         }
-        return true;
     }
 }
->>>>>>>> cbcab743f2fb5b0ad41eb2f4bdfdad145a40461a:src/util/ValidadorDadosUtil.java

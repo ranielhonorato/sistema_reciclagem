@@ -12,7 +12,7 @@ public class MenuCargo {
     public MenuCargo() {}
 
     public void MenuCadastrarCargo() {
-        LeitorDados leitor = new LeitorDados();
+        LeitorDadosUtil leitor = new LeitorDadosUtil();
         CargoRepository cr = new CargoRepository();  
         CargoService cargoService = new CargoService(cr);
 
@@ -79,7 +79,7 @@ public class MenuCargo {
 
     public void menuEditarCargo() {
         Scanner sc = new Scanner(System.in);
-        LeitorDados leitor = new LeitorDados();
+        LeitorDadosUtil leitor = new LeitorDadosUtil();
         CargoRepository cr = new CargoRepository();
         CargoService cargoService = new CargoService(cr);
 

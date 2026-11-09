@@ -10,6 +10,7 @@ public class FuncionarioService {
     
     public FuncionarioService(){}
     
-    public int cadastrarFuncionario(Funcionario funcionario, EnderecoFuncionario endereco, Cargo cargo)
+    public int cadastrarFuncionario(Funcionario funcionario, EnderecoFuncionario endereco, Cargo cargo) {
         return funcionarioRepository.cadastrarFuncionario(funcionario, endereco, cargo);
+    }
 }

@@ -37,7 +37,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
                 try (ResultSet rs = stm.getGeneratedKeys()) {
                     if (rs.next()) {
                         idGerado = rs.getInt(1);
-                    } else{
+                    } else {
                         throw new SQLException("Não foi possível gerar o ID");
                     }
                 }
@@ -66,7 +66,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
 
         String tabela = "tb_pessoa_fisica";
         String sql = "DELETE FROM tb_pessoa_fisica WHERE id = ?";
-        
+
         if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
             return false;
         }
@@ -98,7 +98,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
         PessoaFisica pf = new PessoaFisica();
         Endereco endereco = new Endereco();
         Telefone telefone = new Telefone();
-        
+
         String tabela = "tb_pessoa_fisica";
 
         if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
@@ -128,6 +128,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
                         String cep = result.getString("cep");
 
                         telefone = new Telefone(numeroTelefone);
+                        pf.AdicionarTelefoneLista(telefone);
                         endereco = new Endereco(rua, bairro, cep);
                         pf = new PessoaFisica(idBuscado, nome, dataNascimento, cpf, telefone, email, endereco);
                     }
@@ -146,6 +147,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
     @Override
     public List<PessoaFisica> listar() {
         List<PessoaFisica> listapf = new ArrayList<>();
+        List<Telefone> listaTelefone = new ArrayList<>();
         String sql = "SELECT tb_pessoa_fisica.id AS id_pessoa_fisica, nome, data_nascimento, cpf, email, telefone, rua, bairro, cep "
                 +
                 "FROM tb_pessoa_fisica " +
@@ -166,15 +168,21 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
                         String nome = result.getString("nome");
                         LocalDate dataNascimento = result.getDate("data_nascimento").toLocalDate();
                         String cpf = result.getString("cpf");
-                        String numeroTelefone = result.getString("telefone");
                         String email = result.getString("email");
                         String rua = result.getString("rua");
                         String bairro = result.getString("bairro");
                         String cep = result.getString("cep");
 
+                        while (result.next()) {
+                            String numeroTelefone = result.getString("telefone");
+                            Telefone telefone = new Telefone(numeroTelefone);
+                            listaTelefone.add(telefone);
+                        }
+
                         Endereco endereco = new Endereco(rua, bairro, cep);
-                        Telefone telefone = new Telefone(numeroTelefone);
-                        PessoaFisica pf = new PessoaFisica(id, nome, dataNascimento, cpf, telefone, email, endereco);
+                        PessoaFisica pf = new PessoaFisica(id, nome, dataNascimento, cpf, listaTelefone, email,
+                                endereco);
+
                         listapf.add(pf);
                     }
 

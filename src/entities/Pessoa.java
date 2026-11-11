@@ -1,11 +1,14 @@
 package entities;
 
+import java.util.List;
+
 public abstract class Pessoa {
     private  Integer id;
     private String nome;
     private Telefone telefone;
     private String email;
     private Endereco endereco;
+    private List<Telefone> listaTelefone;
 
     public Pessoa(){}
 
@@ -18,8 +21,13 @@ public abstract class Pessoa {
 
     public Pessoa(Integer id, String nome, Telefone telefone, String email, Endereco endereco) {
         this.id = id;
-        this.nome = nome;
-        this.telefone = telefone;
+        this(nome,telefone, email, endereco);
+    }
+
+    public Pessoa(Integer id, String nome, List<Telefone> listaTelefones, String email, Endereco endereco){
+        this.listaTelefone = listaTelefones;
+        this.id = id;
+        this.nome = nome; 
         this.email = email;
         this.endereco = endereco;
     }
@@ -58,6 +66,14 @@ public abstract class Pessoa {
 
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
+    }
+
+    public void AdicionarTelefoneLista(Telefone telefone){
+        listaTelefone.add(telefone);
+    }
+
+    public List<Telefone> getListaTelefones(){
+        return listaTelefone;
     }
 
     @Override

@@ -56,4 +56,12 @@ public class Endereco {
     public void setCep(String cep) {
         this.cep = cep;
     }
+
+    @Override
+    public String toString() {
+        return String.format("rua: %s | bairro: %s | cep: %s",
+                rua, bairro, cep);
+    }
+
+    
 }

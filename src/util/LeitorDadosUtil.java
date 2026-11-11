@@ -12,10 +12,10 @@ import java.util.Scanner;
 
 public class LeitorDadosUtil {
     public static Scanner sc = new Scanner(System.in);
-    private final ValidadorDadosUtil ValidadorDadosUtilClienteUtil;
+    private final ValidadorDadosUtil ValidadorDadosUtil;
 
     public LeitorDadosUtil() {
-        this.ValidadorDadosUtilClienteUtil = new ValidadorDadosUtil();
+        this.ValidadorDadosUtil = new ValidadorDadosUtil();
     }
 
     public String lerNome() {
@@ -23,7 +23,7 @@ public class LeitorDadosUtil {
         while (true) {
             nome = sc.nextLine();
             try {
-                ValidadorDadosUtilClienteUtil.validarNome(nome);
+                ValidadorDadosUtil.validarNome(nome);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -37,8 +37,10 @@ public class LeitorDadosUtil {
 
         while (true) {
             numeroTelefone = sc.nextLine();
+            if (numeroTelefone.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                ValidadorDadosUtilClienteUtil.validarTelefone(numeroTelefone);
+                ValidadorDadosUtil.validarTelefone(numeroTelefone);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -52,8 +54,10 @@ public class LeitorDadosUtil {
         while (true) {
             System.out.print("Digite o seu e-mail: ");
             email = sc.nextLine();
+            if (email.trim().equalsIgnoreCase("sair"))
+                return null;
             try {
-                ValidadorDadosUtilClienteUtil.validarEmail(email);
+                ValidadorDadosUtil.validarEmail(email);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -67,8 +71,10 @@ public class LeitorDadosUtil {
         while (true) {
             System.out.print("Informe o valor do salário: ");
             salario = sc.nextDouble();
+            if (String.valueOf(salario).trim().equalsIgnoreCase("sair"))
+                break;
             try {
-                ValidadorDadosUtilClienteUtil.validarSalario(salario);
+                ValidadorDadosUtil.validarSalario(salario);
                 break;
             } catch (IllegalArgumentException erro) {
                 System.out.println(erro.getMessage());
@@ -84,7 +90,7 @@ public class LeitorDadosUtil {
             cpf = sc.nextLine();
 
             try {
-                ValidadorDadosUtilClienteUtil.validarCpf(cpf);
+                ValidadorDadosUtil.validarCpf(cpf);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -100,7 +106,7 @@ public class LeitorDadosUtil {
             cnpj = sc.nextLine();
 
             try {
-                ValidadorDadosUtilClienteUtil.validarCnpj(cnpj);
+                ValidadorDadosUtil.validarCnpj(cnpj);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -145,7 +151,7 @@ public class LeitorDadosUtil {
             if (entrada.trim().equalsIgnoreCase("sair"))
                 return null;
             try {
-                ValidadorDadosUtilClienteUtil.validarNome(entrada);
+                ValidadorDadosUtil.validarNome(entrada);
                 nomeCompleto = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -158,7 +164,7 @@ public class LeitorDadosUtil {
             if (entrada.trim().equalsIgnoreCase("sair"))
                 return null;
             try {
-                ValidadorDadosUtilClienteUtil.validarCpf(entrada);
+                ValidadorDadosUtil.validarCpf(entrada);
                 cpf = entrada;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
@@ -283,7 +289,7 @@ public class LeitorDadosUtil {
             if (entrada.trim().equalsIgnoreCase("sair"))
                 return null;
             try {
-                ValidadorDadosUtilClienteUtil.validarTelefone(entrada);
+                ValidadorDadosUtil.validarTelefone(entrada);
                 numeroTelefone = entrada;
             } catch (Exception e) {
                 System.out.println(e.getMessage());
@@ -307,7 +313,7 @@ public class LeitorDadosUtil {
             try {
                 System.out.print("Digite a data no formato [dd/MM/yyyy]: ");
                 data = sc.nextLine();
-                ValidadorDadosUtilClienteUtil.validarData(data);
+                ValidadorDadosUtil.validarData(data);
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());

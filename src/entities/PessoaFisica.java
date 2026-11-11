@@ -1,6 +1,7 @@
 package entities;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class PessoaFisica extends Pessoa {
     private LocalDate dataNascimento;
@@ -21,6 +22,12 @@ public class PessoaFisica extends Pessoa {
         this.cpf = cpf;
     }
 
+    public PessoaFisica(Integer id,String nome, LocalDate dataNascimento, String cpf, List<Telefone> listaTelefone, String email, Endereco endereco) {
+        super(id,nome, listaTelefone, email, endereco);
+        this.dataNascimento = dataNascimento;
+        this.cpf = cpf;
+    }
+
     public String getCpf() {
         return cpf;
     }
@@ -32,7 +39,7 @@ public class PessoaFisica extends Pessoa {
     @Override
     public String toString() {
         return String.format("ID: %d | Nome: %s | CPF: %s | Data nasc: %s | E-mail: %s | Telefone %s | Endereço %s",
-                getIdPessoa(), getNome(), cpf, dataNascimento, getEmail(), getTelefone(), getEndereco());
+                getIdPessoa(), getNome(), cpf, dataNascimento, getEmail(), getListaTelefones(), getEndereco());
     }
 
 }

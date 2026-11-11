@@ -51,16 +51,16 @@ public class MenuCliente {
             if (escolhaMenu > 5) {
                 System.out.println("Opção inválida! Tente novamente.");
             }
-            
+
             if (escolhaMenu == 0) {
                 return 0;
             }
 
         } while (escolhaMenu < 1 || escolhaMenu > totalOpcoes);
 
-
         if (escolhaMenu == 1 || escolhaMenu == 2) {
             System.out.println("\n========== INICIANDO CADASTRO DO CLIENTE ==========");
+            System.out.println("Digite o seu nome: ");
             String nome = leitorDadosUtil.lerNome();
             telefone = leitorDadosUtil.lerTelefone();
             String email = leitorDadosUtil.lerEmail();
@@ -104,6 +104,7 @@ public class MenuCliente {
             if (!pessoaFisicaService.listar().isEmpty() || !pessoaJuridicaRepository.listar().isEmpty()) {
                 System.out.println("Clientes: ");
                 pessoaFisicaService.listar().forEach(System.out::println);
+                pessoaJuridicaService.listar().forEach(System.out::println);
             } else {
                 System.out.println("Não existem clientes cadastrados no banco de dados.");
             }
@@ -112,7 +113,8 @@ public class MenuCliente {
         if (escolhaMenu == 5) {
             System.out.println("Digite o ID do cliente que deseja deletar");
             int deletarId = Integer.parseInt(sc.nextLine());
-            if(pessoaFisicaService.deletarPorId(deletarId) == true || pessoaJuridicaService.deletarPorId(deletarId) == true){
+            if (pessoaFisicaService.deletarPorId(deletarId) == true
+                    || pessoaJuridicaService.deletarPorId(deletarId) == true) {
                 pessoaFisicaService.deletarPorId(deletarId);
                 pessoaJuridicaService.deletarPorId(deletarId);
             } else {

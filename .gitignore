@@ -15,7 +15,6 @@ buildNumber.properties
 # JAVA (Classes e Empacotamentos)
 # ==================================
 *.class
-*.jar
 *.war
 *.ear
 *.zip

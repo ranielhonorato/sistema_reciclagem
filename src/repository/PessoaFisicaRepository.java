@@ -22,28 +22,34 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
 
     @Override
     public void salvar(PessoaFisica pf) {
-        String sql = "insert into tb_pessoa_fisica (nome, data_nascimento, email,cpf) values (?,?,?,?)";
+        String sql = "insert into tb_cliente (nome,email) values (?,?)";
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             conexao.setAutoCommit(false);
             try (PreparedStatement stm = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
                 stm.setString(1, pf.getNome());
-                stm.setDate(2, Date.valueOf(pf.getDataNascimento()));
-                stm.setString(3, pf.getEmail());
-                stm.setString(4, pf.getCpf());
+                stm.setString(2, pf.getEmail());
                 stm.executeUpdate();
 
-                int idGerado = 0;
+                int idCliente = 0;
                 try (ResultSet rs = stm.getGeneratedKeys()) {
                     if (rs.next()) {
-                        idGerado = rs.getInt(1);
+                        idCliente = rs.getInt(1);
                     } else {
                         throw new SQLException("Não foi possível gerar o ID");
                     }
                 }
 
-                telefoneRepository.salvar(pf, idGerado, conexao);
-                enderecoRepository.salvar(pf, idGerado, conexao);
+                String sqlPessoaFisica = "insert into tb_pessoa_fisica (data_nascimento,cpf,cliente_id) values (?,?,?)";
+                try (PreparedStatement stmPessoaFisica = conexao.prepareStatement(sqlPessoaFisica)) {
+                    stmPessoaFisica.setDate(1, Date.valueOf(pf.getDataNascimento()));
+                    stmPessoaFisica.setString(2, pf.getCpf());
+                    stmPessoaFisica.setInt(3, idCliente);
+                    stmPessoaFisica.executeUpdate();
+                }
+
+                telefoneRepository.salvar(pf, idCliente, conexao);
+                enderecoRepository.salvar(pf, idCliente, conexao);
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
 
@@ -128,9 +134,9 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
                         String cep = result.getString("cep");
 
                         telefone = new Telefone(numeroTelefone);
-                        pf.AdicionarTelefoneLista(telefone);
+                        pf.adicionarTelefone(telefone);
                         endereco = new Endereco(rua, bairro, cep);
-                        pf = new PessoaFisica(idBuscado, nome, dataNascimento, cpf, telefone, email, endereco);
+                        pf = new PessoaFisica(idBuscado, nome, dataNascimento, cpf, pf.adicionarTelefone(telefone), email, endereco);
                     }
                 } catch (SQLException e) {
                     System.out.println("Erro ao buscar dados na tabela: " + e.getMessage());

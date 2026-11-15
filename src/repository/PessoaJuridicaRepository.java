@@ -21,7 +21,7 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
 
     @Override
     public void salvar(PessoaJuridica pj) {
-        String sql = "insert into db_sistema_reciclagem.tb_pessoa_juridica (nome, email,cnpj) values (?,?,?)";
+        String sql = "insert into db_sistema_reciclagem.tb_cliente (nome,email) values (?,?)";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {
@@ -32,19 +32,27 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
             try (PreparedStatement stm = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 stm.setString(1, pj.getNome());
                 stm.setString(2, pj.getEmail());
-                stm.setString(3, pj.getCnpj());
 
                 stm.executeUpdate();
 
-                int idGerado = 0;
+                int idCliente = 0;
                 try (ResultSet rs = stm.getGeneratedKeys()) {
                     if (rs.next()) {
-                        idGerado = rs.getInt(1);
+                        idCliente = rs.getInt(1);
+                    } else {
+                        throw new SQLException("Não foi possível gerar o ID");
                     }
                 }
 
-                telefoneRepository.salvar(pj, idGerado, conexao);
-                enderecoRepository.salvar(pj, idGerado, conexao);
+                String sqlPessoaJuridica = "insert into db_sistema_reciclagem.tb_pessoa_juridica (cnpj,cliente_id) values (?,?)";
+                try (PreparedStatement stmPessoaJuridica = conexao.prepareStatement(sqlPessoaJuridica)) {
+                    stmPessoaJuridica.setString(1, pj.getCnpj());
+                    stmPessoaJuridica.setInt(2, idCliente);
+                    stmPessoaJuridica.executeUpdate();
+                }
+
+                telefoneRepository.salvar(pj, idCliente, conexao);
+                enderecoRepository.salvar(pj, idCliente, conexao);
                 conexao.commit();
                 System.out.println("Cliente salvo com sucesso!");
 
@@ -84,7 +92,8 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
 
                         Telefone telefone = new Telefone(numeroTelefone);
                         Endereco endereco = new Endereco(rua, bairro, cep);
-                        pj = new PessoaJuridica(idEncontrado, nome, cnpj, telefone, email, endereco);
+
+                        pj = new PessoaJuridica(idEncontrado, nome, cnpj, pj.adicionarTelefone(telefone), email, endereco);
 
                     }
 
@@ -103,10 +112,10 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
         return pj;
     }
 
-    @Override 
+    @Override
     public boolean deletarPorId(Integer id) {
         String tabela = "tb_pessoa_juridica";
-        if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false){
+        if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
             return false;
         }
 
@@ -135,6 +144,7 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
     }
 
     public List<PessoaJuridica> listar() {
+        PessoaJuridica pj = new PessoaJuridica();
         List<PessoaJuridica> listaPj = new ArrayList<>();
 
         String sql = "SELECT * FROM tb_pessoa_juridica";
@@ -159,7 +169,7 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
 
                     Telefone telefone = new Telefone(numeroTelefone);
                     Endereco endereco = new Endereco(rua, bairro, cep);
-                    PessoaJuridica pj = new PessoaJuridica(id, nome, cnpj, telefone, email, endereco);
+                    pj = new PessoaJuridica(id, nome, cnpj, pj.adicionarTelefone(telefone), email, endereco);
                     listaPj.add(pj);
                 }
 

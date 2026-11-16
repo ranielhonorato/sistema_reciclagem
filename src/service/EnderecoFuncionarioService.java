@@ -3,6 +3,7 @@ package service;
 import java.util.List;
 
 import entities.EnderecoFuncionario;
+import java.sql.Connection;
 import repository.EnderecoFuncionarioRepository;
 
 
@@ -24,8 +25,8 @@ public class EnderecoFuncionarioService {
     }
 
 
-    public int cadastrarEnderecoFuncionario(EnderecoFuncionario enderecoFuncionario) {
-        return enderecoFuncionarioRepository.cadastrar(enderecoFuncionario);
+    public int cadastrarEnderecoFuncionario(Connection conn, EnderecoFuncionario enderecoFuncionario) {
+        return enderecoFuncionarioRepository.cadastrar(conn, enderecoFuncionario);
     }
 
 

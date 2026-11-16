@@ -1,8 +1,8 @@
 package service;
 
-import java.util.List;
-
 import entities.Cargo;
+import java.sql.Connection;
+import java.util.List;
 import repository.CargoRepository;
 
 public class CargoService {
@@ -20,8 +20,8 @@ public class CargoService {
         return cargo.getIdCargo();
     }
 
-    public int cadastrarCargo(Cargo cargo) {
-        return cargoRepository.cadastrar(cargo);
+    public int cadastrarCargo(Connection conn, Cargo cargo) {
+        return cargoRepository.cadastrar(conn, cargo);
     }
 
     public List<Cargo> listarTodosOsCargos() {

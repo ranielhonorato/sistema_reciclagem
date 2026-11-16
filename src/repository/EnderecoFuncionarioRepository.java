@@ -15,11 +15,10 @@ import java.util.Set;
 public class EnderecoFuncionarioRepository {
     public EnderecoFuncionarioRepository(){}
 
-     public int cadastrar(EnderecoFuncionario enderecoFuncionario) {
+     public int cadastrar(Connection conn, EnderecoFuncionario enderecoFuncionario) {
         String sql = "INSERT INTO EnderecoFuncionario (logradouro, numero, complemento, bairro, cidade, estado, cep) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = ConexaoBanco.obterConexao();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, enderecoFuncionario.getLogradouro());
             pstmt.setString(2, enderecoFuncionario.getNumero());

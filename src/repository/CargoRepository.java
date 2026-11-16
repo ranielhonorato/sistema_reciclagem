@@ -2,7 +2,6 @@ package repository;
 
 import conexao.ConexaoBanco;
 import entities.Cargo;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,11 +10,10 @@ public class CargoRepository {
 
     public CargoRepository() {}
 
-    public int cadastrar(Cargo cargo) {
+    public int cadastrar(Connection conn, Cargo cargo) {
         String sql = "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES (?, ?, ?)";
 
-        try (Connection conn = ConexaoBanco.obterConexao();
-            PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, cargo.getNomeCargo());
             pstmt.setDouble(2, cargo.getValorSalario());
@@ -32,11 +30,10 @@ public class CargoRepository {
             throw new RuntimeException("Não foi possível obter o ID gerado pelo banco.");
 
         } catch (SQLException e) {
-            throw new RuntimeException("Erro ao cadastrar cargo: " + e.getMessage(), e);
+            throw new RuntimeException("Erro ao cadastrar cargo: " + e.getMessage());
         }
     }
 
-    
     public Cargo getCargoPorID(int idCargo) {
         String sql = "SELECT idCargo, nomeCargo, valorSalario, descricao FROM Cargo WHERE idCargo = ?";
 
@@ -60,7 +57,6 @@ public class CargoRepository {
         }
         return null;
     }
-
 
     public Cargo getCargoPorNome(String nomeCargo){
          String sql = "SELECT idCargo, nomeCargo, valorSalario, descricao FROM Cargo WHERE nomeCargo = ?";

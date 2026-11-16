@@ -4,7 +4,6 @@ import conexao.ConexaoBanco;
 import entities.Cargo;
 import entities.EnderecoFuncionario;
 import entities.Funcionario;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -17,11 +16,10 @@ import java.util.Set;
 public class FuncionarioRepository {
     public FuncionarioRepository() {}
 
-    public int cadastrarFuncionario(Funcionario funcionario, EnderecoFuncionario endereco, Cargo cargo) {
+    public int cadastrarFuncionario(Connection conn, Funcionario funcionario, EnderecoFuncionario endereco, Cargo cargo) {
         String sql = "INSERT INTO Funcionario (nomeCompleto, cpf, matricula, idEndereco, idCargo) VALUES (?, ?, ?, ?, ?)";
 
-        try (Connection conn = ConexaoBanco.obterConexao();
-            PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             
             pstmt.setString(1, funcionario.getNomeCompleto());
             pstmt.setString(2, funcionario.getCpf());
@@ -133,7 +131,5 @@ public class FuncionarioRepository {
         } catch (SQLException erro) {
             throw new RuntimeException("Erro ao editar " + coluna + ": " + erro.getMessage(), erro);
         }
-}
-
-
+    }
 }

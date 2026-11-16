@@ -1,5 +1,6 @@
 package util;
 
+import conexao.ConexaoBanco;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,8 +8,6 @@ import java.sql.SQLException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-
-import conexao.ConexaoBanco;
 
 public class ValidadorDadosUtil {
     public void validarSalario(double salario) {
@@ -121,7 +120,7 @@ public class ValidadorDadosUtil {
             throw new IllegalArgumentException("Erro: O nome do Logradouro não pode ser vazio.");
         }
         String nomeRuaLimpo = nomeRua.trim();
-        if (!nomeRuaLimpo.matches("[a-zA-z0-9 ]+")) {
+        if (!nomeRuaLimpo.matches("[a-zA-Z0-9 À-ÿ]+")) {
             throw new IllegalArgumentException("Erro: O nome do Logradouro possui caracteres inválidos.");
         }
     }
@@ -131,7 +130,7 @@ public class ValidadorDadosUtil {
             throw new IllegalArgumentException("Erro: O nome do bairro não pode ser vazio.");
         }
         String bairroLimpo = bairro.trim();
-        if (!bairroLimpo.matches("[a-zA-z0-9 ]+")) {
+        if (!bairroLimpo.matches("[a-zA-Z0-9 À-ÿ]+")) {
             throw new IllegalArgumentException("Erro: O nome do bairro possui caracteres inválidos.");
         }
     }

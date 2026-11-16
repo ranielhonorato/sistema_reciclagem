@@ -13,11 +13,10 @@ import entities.TelefoneFuncionario;
 public class TelefoneFuncionarioRepository {
     public TelefoneFuncionarioRepository(){}
 
-    public int cadastrar(TelefoneFuncionario telefone) {
+    public int cadastrar(Connection conn, TelefoneFuncionario telefone) {
         String sql = "INSERT INTO TelefoneFuncionario (matricula, numeroTelefone) VALUES ( ?, ?)";
 
-        try (Connection conn = ConexaoBanco.obterConexao();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, telefone.getMatricula());
             pstmt.setString(2, telefone.getNumeroTelefone());

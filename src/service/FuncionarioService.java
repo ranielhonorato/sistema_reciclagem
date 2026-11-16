@@ -1,5 +1,6 @@
 package service;
 
+import java.sql.Connection;
 import entities.Cargo;
 import entities.EnderecoFuncionario;
 import entities.Funcionario;
@@ -10,7 +11,7 @@ public class FuncionarioService {
     
     public FuncionarioService(){}
     
-    public int cadastrarFuncionario(Funcionario funcionario, EnderecoFuncionario endereco, Cargo cargo) {
-        return funcionarioRepository.cadastrarFuncionario(funcionario, endereco, cargo);
+    public int cadastrarFuncionario(Connection conn, Funcionario funcionario, EnderecoFuncionario endereco, Cargo cargo) {
+        return funcionarioRepository.cadastrarFuncionario(conn, funcionario, endereco, cargo);
     }
 }

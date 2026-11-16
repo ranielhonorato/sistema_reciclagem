@@ -1,6 +1,8 @@
 package menu;
 
+import conexao.ConexaoBanco;
 import entities.Cargo;
+import java.sql.Connection;
 import java.util.List;
 import java.util.Scanner;
 import repository.CargoRepository;
@@ -15,6 +17,7 @@ public class MenuCargo {
         LeitorDadosUtil leitor = new LeitorDadosUtil();
         CargoRepository cr = new CargoRepository();  
         CargoService cargoService = new CargoService(cr);
+        Connection conn = ConexaoBanco.obterConexao();
 
         System.out.println("==========================================================");
         System.out.println("                    Cadastrando Cargo");
@@ -36,7 +39,7 @@ public class MenuCargo {
             double salario = leitor.lerSalario();
 
             Cargo cargo = new Cargo(nome, salario, descricao);
-            int idGerado = cargoService.cadastrarCargo(cargo);
+            int idGerado = cargoService.cadastrarCargo(conn, cargo);
             System.out.println("Cargo cadastrado com sucesso. ID: " + idGerado);
             System.out.println("**********************************************************");
         }
@@ -172,6 +175,7 @@ public class MenuCargo {
             System.out.println("ID: " + x.getIdCargo());
             System.out.println("Nome: " + x.getNomeCargo());
             System.out.println("Salário: " + x.getValorSalario());
+            System.out.println();
             System.out.println("Descrição:");
             quebrarPorPalavras(x.getDescricao(), 50);
             System.out.println("======================================================");

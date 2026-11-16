@@ -13,6 +13,8 @@ import service.PessoaJuridicaService;
 import util.LeitorDadosUtil;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import static util.LeitorDadosUtil.sc;
 
@@ -21,10 +23,8 @@ public class MenuCliente {
     public static Integer executar() {
         TelefoneRepository telefoneRepository = new TelefoneRepository();
         EnderecoRepository enderecoRepository = new EnderecoRepository();
-        PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefoneRepository,
-                enderecoRepository);
-        PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository(telefoneRepository,
-                enderecoRepository);
+        PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefoneRepository, enderecoRepository);
+        PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository(telefoneRepository, enderecoRepository);
         PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
         PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
         LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil();
@@ -64,7 +64,6 @@ public class MenuCliente {
             String nome = leitorDadosUtil.lerNome();
             telefone = leitorDadosUtil.lerTelefone();
             String email = leitorDadosUtil.lerEmail();
-
             if (escolhaMenu == 1) {
                 dataNascimento = leitorDadosUtil.lerData();
                 cpf = leitorDadosUtil.lerCpf();
@@ -76,10 +75,12 @@ public class MenuCliente {
             endereco = leitorDadosUtil.lerEndereco();
 
             if (escolhaMenu == 1) {
-                PessoaFisica pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf, telefone, email, endereco);
+                PessoaFisica pessoaFisica = new PessoaFisica();
+                pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf,pessoaFisica.adicionarTelefone(telefone), email, endereco);
                 pessoaFisicaService.salvar(pessoaFisica);
             } else {
-                PessoaJuridica pessoaJuridica = new PessoaJuridica(nome, cnpj, telefone, email, endereco);
+                PessoaJuridica pessoaJuridica = new PessoaJuridica();
+                pessoaJuridica = new PessoaJuridica(nome, cnpj, pessoaJuridica.adicionarTelefone(telefone), email, endereco);
                 pessoaJuridicaService.salvarPessoaJuridica(pessoaJuridica);
             }
         }
@@ -113,8 +114,7 @@ public class MenuCliente {
         if (escolhaMenu == 5) {
             System.out.println("Digite o ID do cliente que deseja deletar");
             int deletarId = Integer.parseInt(sc.nextLine());
-            if (pessoaFisicaService.deletarPorId(deletarId) == true
-                    || pessoaJuridicaService.deletarPorId(deletarId) == true) {
+            if (pessoaFisicaService.deletarPorId(deletarId) || pessoaJuridicaService.deletarPorId(deletarId)) {
                 pessoaFisicaService.deletarPorId(deletarId);
                 pessoaJuridicaService.deletarPorId(deletarId);
             } else {

@@ -10,14 +10,8 @@ public class PessoaFisica extends Pessoa {
     public PessoaFisica() {
     }
 
-    public PessoaFisica(String nome, LocalDate dataNascimento, String cpf, Telefone telefone, String email, Endereco endereco) {
-        super(nome, telefone, email, endereco);
-        this.dataNascimento = dataNascimento;
-        this.cpf = cpf;
-    }
-
-    public PessoaFisica(Integer id,String nome, LocalDate dataNascimento, String cpf, Telefone telefone, String email, Endereco endereco) {
-        super(id,nome, telefone, email, endereco);
+    public PessoaFisica(String nome, LocalDate dataNascimento, String cpf, List<Telefone> listaTelefone, String email, Endereco endereco) {
+        super(nome, listaTelefone, email, endereco);
         this.dataNascimento = dataNascimento;
         this.cpf = cpf;
     }
@@ -39,7 +33,7 @@ public class PessoaFisica extends Pessoa {
     @Override
     public String toString() {
         return String.format("ID: %d | Nome: %s | CPF: %s | Data nasc: %s | E-mail: %s | Telefone %s | Endereço %s",
-                getIdPessoa(), getNome(), cpf, dataNascimento, getEmail(), getListaTelefones(), getEndereco());
+                getId(), getNome(), cpf, dataNascimento, getEmail(), getListaTelefones(), getEndereco());
     }
 
 }

@@ -12,8 +12,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import service.CargoService;
+import service.EnderecoFuncionarioService;
 
 public class FuncionarioRepository {
+    EnderecoFuncionarioService enderFunSer = new EnderecoFuncionarioService();
+    CargoService carSer = new CargoService();
+    
     public FuncionarioRepository() {}
 
     public int cadastrarFuncionario(Connection conn, Funcionario funcionario, EnderecoFuncionario endereco, Cargo cargo) {
@@ -59,8 +64,8 @@ public class FuncionarioRepository {
                         resultado.getString("nomeCompleto"),
                         resultado.getString("cpf"),
                         resultado.getString("matricula"),
-                        resultado.getInt("idEndereco"),
-                        resultado.getInt("idCargo")
+                        enderFunSer.getEnderecoFuncionario(resultado.getInt("idEndereco")),
+                        carSer.getCargoPorID(resultado.getInt("idCargo"))
                         );
                     }
                 }
@@ -85,8 +90,8 @@ public class FuncionarioRepository {
                     resultado.getString("nomeCompleto"),
                     resultado.getString("cpf"),
                     resultado.getString("matricula"),
-                    resultado.getInt("idEndereco"),
-                    resultado.getInt("idCargo")
+                    enderFunSer.getEnderecoFuncionario(resultado.getInt("idEndereco")),
+                    carSer.getCargoPorID(resultado.getInt("idCargo"))
                 ));
             }
         } catch (SQLException e) {

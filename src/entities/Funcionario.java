@@ -5,8 +5,8 @@ public class Funcionario {
     protected String nomeCompleto;
     protected String cpf;
     protected String matricula;
-    protected int idEndereco;
-    protected int idCargo;
+    protected EnderecoFuncionario enderecoFuncionario;
+    protected Cargo cargo;
 
     public Funcionario(){}
 
@@ -14,14 +14,14 @@ public class Funcionario {
         String nomeCompleto, 
         String cpf, 
         String matricula, 
-        int idEndereco, 
-        int idCargo) {
+        EnderecoFuncionario enderecoFuncionario, 
+        Cargo cargo) {
 
         this.nomeCompleto = nomeCompleto;
         this.cpf = cpf;
         this.matricula = matricula;
-        this.idEndereco = idEndereco;
-        this.idCargo = idCargo;
+        this.enderecoFuncionario = enderecoFuncionario;
+        this.cargo = cargo;
     }
 
     public Funcionario(
@@ -29,9 +29,9 @@ public class Funcionario {
         String nomeCompleto,
         String cpf,
         String matricula,
-        int idEndereco,
-        int idCargo) {
-        this(nomeCompleto, cpf, matricula, idEndereco , idCargo);
+        EnderecoFuncionario enderecoFuncionario,
+        Cargo cargo) {
+        this(nomeCompleto, cpf, matricula, enderecoFuncionario , cargo);
         this.idFuncionario = idFuncionario;
     }
 
@@ -46,7 +46,7 @@ public class Funcionario {
         }
 
     public int getIdFuncionario() {
-        return idFuncionario;
+        return this.idFuncionario;
     }
 
     public void setIdFuncionario(int idFuncionario) {
@@ -54,7 +54,7 @@ public class Funcionario {
     }
 
     public String getNomeCompleto() {
-        return nomeCompleto;
+        return this.nomeCompleto;
     }
 
     public void setNomeCompleto(String nomeCompleto) {
@@ -62,7 +62,7 @@ public class Funcionario {
     }
 
     public String getCpf() {
-        return cpf;
+        return this.cpf;
     }
 
     public void setCpf(String cpf) {
@@ -71,7 +71,7 @@ public class Funcionario {
 
 
     public String getMatricula() {
-        return matricula;
+        return this.matricula;
     }
 
     public void setMatricula(String matricula) {
@@ -79,18 +79,18 @@ public class Funcionario {
     }
 
     public int getIdEndereco() {
-        return idEndereco;
+        return this.enderecoFuncionario.getIdEndereco();
     }
 
     public void setIdEndereco(int idEndereco) {
-        this.idEndereco = idEndereco;
+        this.enderecoFuncionario.setIdEndereco(idEndereco);
     }
 
     public int getIdCargo() {
-        return idCargo;
+        return this.cargo.getIdCargo();
     }
 
     public void setIdCargo(int idCargo) {
-        this.idCargo = idCargo;
+        this.cargo.setIdCargo(idCargo);
     }
 }

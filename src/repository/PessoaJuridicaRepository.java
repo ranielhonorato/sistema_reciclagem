@@ -21,18 +21,13 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
 
     @Override
     public void salvar(PessoaJuridica pj) {
-        String sql = "insert into db_sistema_reciclagem.tb_cliente (nome,email) values (?,?)";
-
+        String sql = "insert into tb_cliente (nome,email) values (?,?)";
         try (Connection conexao = ConexaoBanco.obterConexao()) {
-            if (conexao == null) {
-                throw new IllegalStateException("A conexão com o banco de dados não pode ser nula!");
-            }
             conexao.setAutoCommit(false);
-
             try (PreparedStatement stm = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
                 stm.setString(1, pj.getNome());
                 stm.setString(2, pj.getEmail());
-
                 stm.executeUpdate();
 
                 int idCliente = 0;
@@ -44,7 +39,7 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
                     }
                 }
 
-                String sqlPessoaJuridica = "insert into db_sistema_reciclagem.tb_pessoa_juridica (cnpj,cliente_id) values (?,?)";
+                String sqlPessoaJuridica = "insert into tb_pessoa_juridica (cnpj,cliente_id) values (?,?)";
                 try (PreparedStatement stmPessoaJuridica = conexao.prepareStatement(sqlPessoaJuridica)) {
                     stmPessoaJuridica.setString(1, pj.getCnpj());
                     stmPessoaJuridica.setInt(2, idCliente);
@@ -57,10 +52,14 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
                 System.out.println("Cliente salvo com sucesso!");
 
             } catch (SQLException e) {
-                conexao.rollback();
-                System.out.println("Erro ao salvar, processo desfeito: " + e.getMessage());
-            }
 
+                try {
+                    conexao.rollback();
+                } catch (SQLException ex) {
+                    System.out.println("Erro ao realizar rollback: " + ex.getMessage());
+                }
+                System.out.println("Erro ao salvar cliente: " + e.getMessage());
+            }
         } catch (SQLException e) {
             System.out.println("Erro de conexão: " + e.getMessage());
         }
@@ -68,119 +67,143 @@ public class PessoaJuridicaRepository implements IPessoaRepository<PessoaJuridic
 
     @Override
     public PessoaJuridica buscarPorId(Integer id) {
-        PessoaJuridica pj = new PessoaJuridica();
+        String tabela = "tb_cliente";
 
-        String tabela = "tb_pessoa_juridica";
         if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
             return null;
         }
 
-        String sql = "SELECT * FROM tb_pessoa_juridica";
+        String sql = "SELECT tb_cliente.id AS id_cliente, tb_cliente.nome, tb_cliente.email, "
+                + "tb_pessoa_juridica.cnpj, tb_telefone.telefone, "
+                + "tb_endereco.rua, tb_endereco.bairro, tb_endereco.cep "
+                + "FROM tb_pessoa_juridica "
+                + "JOIN tb_cliente ON tb_pessoa_juridica.cliente_id = tb_cliente.id "
+                + "JOIN tb_telefone ON tb_pessoa_juridica.cliente_id = tb_telefone.cliente_id "
+                + "JOIN tb_endereco ON tb_pessoa_juridica.cliente_id = tb_endereco.cliente_id "
+                + "WHERE tb_cliente.id = ?";
+
         try (Connection conexao = ConexaoBanco.obterConexao()) {
-            try (PreparedStatement stm = conexao.prepareStatement(sql)) {
-                stm.setInt(1, id);
-                try (ResultSet rs = stm.executeQuery()) {
-                    if (rs.next()) {
-                        Integer idEncontrado = rs.getInt("id");
-                        String nome = rs.getString("nome");
-                        String cnpj = rs.getString("cnpj");
-                        String numeroTelefone = rs.getString("telefone");
-                        String email = rs.getString("email");
-                        String rua = rs.getString("rua");
-                        String bairro = rs.getString("bairro");
-                        String cep = rs.getString("cep");
+            List<Telefone> telefones = new ArrayList<>();
 
-                        Telefone telefone = new Telefone(numeroTelefone);
-                        Endereco endereco = new Endereco(rua, bairro, cep);
-
-                        pj = new PessoaJuridica(idEncontrado, nome, cnpj, pj.adicionarTelefone(telefone), email, endereco);
-
-                    }
-
-                } catch (Exception e) {
-                    System.out.println("Erro ao buscar dados na tabela: " + e.getMessage());
-                }
-
-            } catch (Exception e) {
-                System.out.println("Erro na consulta: " + e.getMessage());
+            if (conexao == null) {
+                throw new IllegalStateException("A conexão com o banco de dados não pode ser nula!");
             }
 
-        } catch (SQLException e) {
-            System.out.println("Erro ao tentar conectar com o banco: " + e.getMessage());
-        }
+            try (PreparedStatement stm = conexao.prepareStatement(sql)) {
 
-        return pj;
+                stm.setInt(1, id);
+                try (ResultSet result = stm.executeQuery()) {
+                    if (result.next()) {
+                        Integer idBuscado = result.getInt("id_cliente");
+                        String nome = result.getString("nome");
+                        String cnpj = result.getString("cnpj");
+                        String email = result.getString("email");
+                        String rua = result.getString("rua");
+                        String bairro = result.getString("bairro");
+                        String cep = result.getString("cep");
+
+                        do {
+                            String numeroTelefone = result.getString("telefone");
+                            if (numeroTelefone != null) {
+                                telefones.add(new Telefone(numeroTelefone));
+                            }
+                        } while (result.next());
+
+                        Endereco endereco = new Endereco(rua, bairro, cep);
+                        return new PessoaJuridica(idBuscado, nome, cnpj, telefones, email, endereco);
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Erro ao buscar dados na tabela: " + e.getMessage());
+                }
+            } catch (SQLException e) {
+                System.out.println("Erro na consulta: " + e.getMessage());
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro conexão: " + e.getMessage());
+        }
+        return null;
     }
 
     @Override
     public boolean deletarPorId(Integer id) {
         String tabela = "tb_pessoa_juridica";
+        String sql = "DELETE FROM tb_pessoa_juridica WHERE id = ?";
+
         if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
             return false;
         }
 
-        String sql = "DELETE * FROM tb_pessoa_juridica WHERE id = ?";
-
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {
-                throw new SQLException("Erro ao conectar com o banco de dados.");
+                throw new IllegalStateException("A conexão com o banco não pode ser nula.");
             }
 
             try (PreparedStatement stm = conexao.prepareStatement(sql)) {
+
                 stm.setInt(1, id);
-                stm.executeQuery();
+                stm.executeUpdate();
 
-                System.out.println("Cliente com ID: " + id + " excluido com sucesso!");
+                System.out.println("Cliente com ID " + id + " excluído com sucesso! ");
 
-            } catch (Exception e) {
+            } catch (SQLException e) {
                 System.out.println("Erro na consulta: " + e.getMessage());
             }
 
-        } catch (Exception e) {
-            System.out.println("Erro na conexão: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Erro de conexão: " + e.getMessage());
         }
-
         return true;
     }
 
+    @Override
     public List<PessoaJuridica> listar() {
-        PessoaJuridica pj = new PessoaJuridica();
         List<PessoaJuridica> listaPj = new ArrayList<>();
-
-        String sql = "SELECT * FROM tb_pessoa_juridica";
+        List<Telefone> listaTelefone = new ArrayList<>();
+        String sql = "SELECT tb_pessoa_juridica.id AS id_pessoa_juridica, nome, cnpj, email, telefone, rua, bairro, cep "
+                + "FROM tb_pessoa_juridica "
+                + "JOIN tb_cliente ON tb_pessoa_juridica.cliente_id = tb_cliente.id "
+                + "JOIN tb_telefone ON tb_pessoa_juridica.cliente_id = tb_telefone.cliente_id "
+                + "JOIN tb_endereco ON tb_pessoa_juridica.cliente_id = tb_endereco.cliente_id";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {
-                throw new SQLException("Erro ao conectar com o banco de dados.");
+                throw new IllegalStateException("A conexão com o banco de dados não pode ser nula!");
             }
 
             try (PreparedStatement stm = conexao.prepareStatement(sql)) {
-                ResultSet rs = stm.executeQuery();
 
-                if (rs.next() != false) {
-                    Integer id = rs.getInt("id");
-                    String nome = rs.getString("nome");
-                    String cnpj = rs.getString("cnpj");
-                    String email = rs.getString("email");
-                    String numeroTelefone = rs.getString("telefone");
-                    String rua = rs.getString("rua");
-                    String bairro = rs.getString("bairro");
-                    String cep = rs.getString("cep");
+                try (ResultSet result = stm.executeQuery()) {
 
-                    Telefone telefone = new Telefone(numeroTelefone);
-                    Endereco endereco = new Endereco(rua, bairro, cep);
-                    pj = new PessoaJuridica(id, nome, cnpj, pj.adicionarTelefone(telefone), email, endereco);
-                    listaPj.add(pj);
+                    while (result.next()) {
+                        int id = result.getInt("id_pessoa_juridica");
+                        String nome = result.getString("nome");
+                        String cnpj = result.getString("cnpj");
+                        String email = result.getString("email");
+                        String rua = result.getString("rua");
+                        String bairro = result.getString("bairro");
+                        String cep = result.getString("cep");
+
+                        while (result.next()) {
+                            String numeroTelefone = result.getString("telefone");
+                            Telefone telefone = new Telefone(numeroTelefone);
+                            listaTelefone.add(telefone);
+                        }
+
+                        Endereco endereco = new Endereco(rua, bairro, cep);
+                        PessoaJuridica pj = new PessoaJuridica(id, nome, cnpj, listaTelefone, email, endereco);
+
+                        listaPj.add(pj);
+                    }
+
+                } catch (SQLException e) {
+                    System.out.println("Erro na consulta: " + e.getMessage());
                 }
-
-            } catch (Exception e) {
-                System.out.println("Erro na consulta: " + e.getMessage());
+            } catch (SQLException e) {
+                System.out.println("Erro no na consulta: " + e.getMessage());
             }
-
-        } catch (Exception e) {
-            System.out.println("Erro na conexão: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Erro conexão: " + e.getMessage());
         }
-
         return listaPj;
     }
 }

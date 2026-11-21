@@ -10,7 +10,7 @@ public class EnderecoRepository {
 
     public void salvar(Pessoa pessoa, Integer id, Connection conexao) throws SQLException {
 
-        String sql = "insert into db_sistema_reciclagem.tb_endereco (rua,bairro,cep,cliente_id) values (?,?,?,?)";
+        String sql = "insert into tb_endereco (rua,bairro,cep,cliente_id) values (?,?,?,?)";
         try (PreparedStatement stm = conexao.prepareStatement(sql)) {
 
             stm.setString(1, pessoa.getEndereco().getRua());

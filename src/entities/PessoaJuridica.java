@@ -24,13 +24,7 @@ public class PessoaJuridica extends Pessoa {
 
     @Override
     public String toString() {
-        return "Pessoa Jurídica {\n" +
-                "ID       : " + getId() + "\n" +
-                "Nome     : " + getNome() + "\n" +
-                "CNPJ     : " + cnpj + "\n" +
-                "E-mail   : " + getEmail() + "\n" +
-                "Telefone : " + getListaTelefones() + "\n" +
-                "Endereço : " + getEndereco() + "\n" +
-                "}";
+        return String.format("ID: %d | Nome: %s | CPF: %s | E-mail: %s | Telefone %s | Endereço %s",
+                getId(), getNome(), cnpj, getEmail(), getListaTelefones(), getEndereco());
     }
 }

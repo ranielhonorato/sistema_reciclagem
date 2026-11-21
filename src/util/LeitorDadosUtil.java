@@ -51,7 +51,6 @@ public class LeitorDadosUtil {
     public String lerEmail() {
         String email;
         while (true) {
-            System.out.print("Digite o seu e-mail: ");
             email = sc.nextLine();
             if (email.trim().equalsIgnoreCase("sair"))
                 return null;
@@ -85,7 +84,6 @@ public class LeitorDadosUtil {
     public String lerCpf() {
         String cpf;
         while (true) {
-            System.out.print("Digite apenas os numeros do seu CPF: ");
             cpf = sc.nextLine();
 
             try {
@@ -101,7 +99,6 @@ public class LeitorDadosUtil {
     public String lerCnpj() {
         String cnpj;
         while (true) {
-            System.out.print("Digite apenas os numeros do seu CNPJ: ");
             cnpj = sc.nextLine();
 
             try {

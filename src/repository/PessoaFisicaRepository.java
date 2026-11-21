@@ -70,8 +70,8 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
     @Override
     public boolean deletarPorId(Integer id) {
 
-        String tabela = "tb_pessoa_fisica";
-        String sql = "DELETE FROM tb_pessoa_fisica WHERE id = ?";
+        String tabela = "tb_cliente";
+        String sql = "DELETE FROM tb_cliente WHERE id = ?";
 
         if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
             return false;
@@ -101,17 +101,20 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
 
     @Override
     public PessoaFisica buscarPorId(Integer id) {
-        PessoaFisica pf = new PessoaFisica();
-        Endereco endereco = new Endereco();
-        Telefone telefone = new Telefone();
-
-        String tabela = "tb_pessoa_fisica";
+        String tabela = "tb_cliente";
 
         if (ValidadorDadosUtil.verificarIdBancoDados(id, tabela) == false) {
             return null;
         }
 
-        String sql = "select * from tb_pessoa_fisica join tb_telefone on tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica join tb_endereco on tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica where tb_pessoa_fisica.id = ?";
+        String sql = "SELECT tb_cliente.id AS id_cliente, tb_cliente.nome, tb_cliente.email, "
+                + "tb_pessoa_fisica.data_nascimento, tb_pessoa_fisica.cpf, "
+                + "tb_telefone.telefone, tb_endereco.rua, tb_endereco.bairro, tb_endereco.cep "
+                + "FROM tb_pessoa_fisica "
+                + "JOIN tb_cliente ON tb_pessoa_fisica.cliente_id = tb_cliente.id "
+                + "JOIN tb_telefone ON tb_pessoa_fisica.cliente_id = tb_telefone.cliente_id "
+                + "JOIN tb_endereco ON tb_pessoa_fisica.cliente_id = tb_endereco.cliente_id "
+                + "WHERE tb_cliente.id = ?";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {
@@ -119,24 +122,29 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
             }
 
             try (PreparedStatement stm = conexao.prepareStatement(sql)) {
+                List<Telefone> telefones = new ArrayList<>();
 
                 stm.setInt(1, id);
                 try (ResultSet result = stm.executeQuery()) {
                     if (result.next()) {
-                        Integer idBuscado = result.getInt("id");
+                        Integer idBuscado = result.getInt("id_cliente");
                         String nome = result.getString("nome");
                         LocalDate dataNascimento = result.getDate("data_nascimento").toLocalDate();
                         String cpf = result.getString("cpf");
-                        String numeroTelefone = result.getString("telefone");
                         String email = result.getString("email");
                         String rua = result.getString("rua");
                         String bairro = result.getString("bairro");
                         String cep = result.getString("cep");
-
-                        telefone = new Telefone(numeroTelefone);
-                        pf.adicionarTelefone(telefone);
-                        endereco = new Endereco(rua, bairro, cep);
-                        pf = new PessoaFisica(idBuscado, nome, dataNascimento, cpf, pf.adicionarTelefone(telefone), email, endereco);
+                        
+                        do {
+                            String numeroTelefone = result.getString("telefone");
+                            if (numeroTelefone != null) {
+                                telefones.add(new Telefone(numeroTelefone));
+                            }
+                        } while (result.next());
+                        
+                        Endereco endereco = new Endereco(rua, bairro, cep);
+                        return new PessoaFisica(idBuscado, nome, dataNascimento, cpf, telefones, email, endereco);
                     }
                 } catch (SQLException e) {
                     System.out.println("Erro ao buscar dados na tabela: " + e.getMessage());
@@ -147,7 +155,7 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
         } catch (SQLException e) {
             System.out.println("Erro conexão: " + e.getMessage());
         }
-        return pf;
+        return null;
     }
 
     @Override
@@ -155,10 +163,10 @@ public class PessoaFisicaRepository implements IPessoaRepository<PessoaFisica> {
         List<PessoaFisica> listapf = new ArrayList<>();
         List<Telefone> listaTelefone = new ArrayList<>();
         String sql = "SELECT tb_pessoa_fisica.id AS id_pessoa_fisica, nome, data_nascimento, cpf, email, telefone, rua, bairro, cep "
-                +
-                "FROM tb_pessoa_fisica " +
-                "JOIN tb_telefone ON tb_pessoa_fisica.id = tb_telefone.id_pessoa_fisica " +
-                "JOIN tb_endereco ON tb_pessoa_fisica.id = tb_endereco.id_pessoa_fisica";
+                + "FROM tb_pessoa_fisica "
+                + "JOIN tb_cliente ON tb_pessoa_fisica.cliente_id = tb_cliente.id "
+                + "JOIN tb_telefone ON tb_pessoa_fisica.cliente_id = tb_telefone.cliente_id "
+                + "JOIN tb_endereco ON tb_pessoa_fisica.cliente_id = tb_endereco.cliente_id";
 
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             if (conexao == null) {

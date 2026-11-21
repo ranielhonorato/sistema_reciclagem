@@ -9,14 +9,14 @@ import java.util.Scanner;
 public class criarTabelas {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
-        String url = "jdbc:mysql://localhost:3306/Teste?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+        String url = "jdbc:mysql://127.0.0.1:3306/teste?user=root";
 
         System.out.print("Usuario: ");
         String usuario = input.next();
 
         System.out.print("Senha: ");
         String senha = input.next();
-
+            
         String sqlCargo = "CREATE TABLE IF NOT EXISTS Cargo ("
                 + "idCargo INT AUTO_INCREMENT PRIMARY KEY, "
                 + "nomeCargo VARCHAR(100) NOT NULL, "

@@ -10,7 +10,7 @@ import repository.PessoaJuridicaRepository;
 import repository.TelefoneRepository;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
-import util.LeitorDadosUtil;
+import util.ValidadorDadosUtil;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -19,7 +19,6 @@ import java.util.List;
 import static util.LeitorDadosUtil.sc;
 
 public class MenuCliente {
-
     public static Integer executar() {
         TelefoneRepository telefoneRepository = new TelefoneRepository();
         EnderecoRepository enderecoRepository = new EnderecoRepository();
@@ -27,10 +26,9 @@ public class MenuCliente {
         PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository(telefoneRepository, enderecoRepository);
         PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
         PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
-        LeitorDadosUtil leitorDadosUtil = new LeitorDadosUtil();
+        ValidadorDadosUtil validadorDadosUtil = new ValidadorDadosUtil();
 
         Endereco endereco = null;
-        Telefone telefone = null;
         String cpf = null;
         String cnpj = null;
         LocalDate dataNascimento = null;
@@ -44,9 +42,18 @@ public class MenuCliente {
             System.out.println("3 - Buscar cliente por ID");
             System.out.println("4 - Listar todos os clientes");
             System.out.println("5 - Deletar cliente");
-            System.out.println("0 - voltar");
-            escolhaMenu = sc.nextInt();
-            sc.nextLine();
+            System.out.println("0 - voltar (ou digite sair)");
+            String opcao = sc.nextLine();
+            if (opcao.trim().equalsIgnoreCase("sair")) {
+                return 0;
+            }
+            try {
+                escolhaMenu = Integer.parseInt(opcao);
+            } catch (NumberFormatException e) {
+                System.out.println("Opção inválida! Tente novamente.");
+                escolhaMenu = -1;
+                continue;
+            }
 
             if (escolhaMenu > 5) {
                 System.out.println("Opção inválida! Tente novamente.");
@@ -60,34 +67,165 @@ public class MenuCliente {
 
         if (escolhaMenu == 1 || escolhaMenu == 2) {
             System.out.println("\n========== INICIANDO CADASTRO DO CLIENTE ==========");
-            System.out.println("Digite o seu nome: ");
-            String nome = leitorDadosUtil.lerNome();
-            telefone = leitorDadosUtil.lerTelefone();
-            String email = leitorDadosUtil.lerEmail();
+            String nome;
+            while (true) {
+                System.out.println("Digite o seu nome (ou sair): ");
+                nome = sc.nextLine();
+                if (nome.trim().equalsIgnoreCase("sair")) return 0;
+                try {
+                    validadorDadosUtil.validarNome(nome);
+                    break;
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+
+            List<Telefone> telefones = new ArrayList<>();
+            while (true) {
+                String numeroTelefone;
+                while (true) {
+                    System.out.println("Digite o telefone do cliente (ou sair): ");
+                    numeroTelefone = sc.nextLine();
+                    if (numeroTelefone.trim().equalsIgnoreCase("sair")) return 0;
+                    try {
+                        validadorDadosUtil.validarTelefone(numeroTelefone);
+                        break;
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
+                telefones.add(new Telefone(numeroTelefone));
+
+                boolean cadastrarOutroTelefone;
+                System.out.println("Digite 1 para cadastrar outro telefone ou 2 para continuar (ou sair): ");
+                while (true) {
+                    String opcaoTelefone = sc.nextLine();
+                    if (opcaoTelefone.trim().equalsIgnoreCase("sair")) return 0;
+                    if (opcaoTelefone.equals("1")) {
+                        cadastrarOutroTelefone = true;
+                        break;
+                    }
+                    if (opcaoTelefone.equals("2")) {
+                        cadastrarOutroTelefone = false;
+                        break;
+                    }
+                    System.out.println("Opção inválida! Digite 1 ou 2.");
+                    System.out.println("Digite 1 para cadastrar outro telefone ou 2 para continuar (ou sair): ");
+                }
+                if (!cadastrarOutroTelefone) break;
+            }
+
+            String email;
+            while (true) {
+                System.out.println("Digite o seu e-mail (ou sair): ");
+                email = sc.nextLine();
+                if (email.trim().equalsIgnoreCase("sair")) return 0;
+                try {
+                    validadorDadosUtil.validarEmail(email);
+                    break;
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+
             if (escolhaMenu == 1) {
-                dataNascimento = leitorDadosUtil.lerData();
-                cpf = leitorDadosUtil.lerCpf();
+                while (true) {
+                    System.out.println("Digite a data de nascimento [dd/MM/yyyy] (ou sair): ");
+                    String data = sc.nextLine();
+                    if (data.trim().equalsIgnoreCase("sair")) return 0;
+                    try {
+                        dataNascimento = validadorDadosUtil.validarData(data);
+                        break;
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
+                while (true) {
+                    System.out.println("Digite apenas os números do CPF (ou sair): ");
+                    cpf = sc.nextLine();
+                    if (cpf.trim().equalsIgnoreCase("sair")) return 0;
+                    try {
+                        validadorDadosUtil.validarCpf(cpf);
+                        break;
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
             } else {
-                cnpj = leitorDadosUtil.lerCnpj();
+                while (true) {
+                    System.out.println("Digite apenas os números do CNPJ (ou sair): ");
+                    cnpj = sc.nextLine();
+                    if (cnpj.trim().equalsIgnoreCase("sair")) return 0;
+                    try {
+                        validadorDadosUtil.validarCnpj(cnpj);
+                        break;
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
             }
 
             System.out.println("\n========== CADASTRO ENDEREÇO DO CLIENTE ==========");
-            endereco = leitorDadosUtil.lerEndereco();
+            String nomeRua;
+            while (true) {
+                System.out.println("Nome da rua (ou sair): ");
+                nomeRua = sc.nextLine();
+                if (nomeRua.trim().equalsIgnoreCase("sair")) return 0;
+                try {
+                    ValidadorDadosUtil.validarLogradouro(nomeRua);
+                    break;
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+            String nomeBairro;
+            while (true) {
+                System.out.println("Nome do bairro (ou sair): ");
+                nomeBairro = sc.nextLine();
+                if (nomeBairro.trim().equalsIgnoreCase("sair")) return 0;
+                try {
+                    ValidadorDadosUtil.validarBairro(nomeBairro);
+                    break;
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+            String numeroCep;
+            while (true) {
+                System.out.println("Número do CEP (ou sair): ");
+                numeroCep = sc.nextLine();
+                if (numeroCep.trim().equalsIgnoreCase("sair")) return 0;
+                try {
+                    ValidadorDadosUtil.validarCep(numeroCep);
+                    break;
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+            endereco = new Endereco(nomeRua, nomeBairro, numeroCep);
 
             if (escolhaMenu == 1) {
                 PessoaFisica pessoaFisica = new PessoaFisica();
-                pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf,pessoaFisica.adicionarTelefone(telefone), email, endereco);
+                pessoaFisica = new PessoaFisica(nome, dataNascimento, cpf, telefones, email, endereco);
                 pessoaFisicaService.salvar(pessoaFisica);
             } else {
                 PessoaJuridica pessoaJuridica = new PessoaJuridica();
-                pessoaJuridica = new PessoaJuridica(nome, cnpj, pessoaJuridica.adicionarTelefone(telefone), email, endereco);
+                pessoaJuridica = new PessoaJuridica(nome, cnpj, telefones, email, endereco);
                 pessoaJuridicaService.salvarPessoaJuridica(pessoaJuridica);
             }
         }
 
         if (escolhaMenu == 3) {
-            System.out.println("Digite o ID do cliente que esta procurando: ");
-            Integer idProcurado = Integer.parseInt(sc.nextLine());
+            System.out.println("Digite o ID do cliente que esta procurando (ou sair): ");
+            String entradaId = sc.nextLine();
+            if (entradaId.trim().equalsIgnoreCase("sair")) return 0;
+            Integer idProcurado;
+            try {
+                idProcurado = Integer.parseInt(entradaId);
+            } catch (NumberFormatException e) {
+                System.out.println("ID inválido!");
+                return escolhaMenu;
+            }
 
             PessoaFisica pf = pessoaFisicaService.buscarPorId(idProcurado);
             PessoaJuridica pj = pessoaJuridicaService.buscarPorId(idProcurado);
@@ -112,8 +250,16 @@ public class MenuCliente {
         }
 
         if (escolhaMenu == 5) {
-            System.out.println("Digite o ID do cliente que deseja deletar");
-            int deletarId = Integer.parseInt(sc.nextLine());
+            System.out.println("Digite o ID do cliente que deseja deletar (ou sair): ");
+            String entradaId = sc.nextLine();
+            if (entradaId.trim().equalsIgnoreCase("sair")) return 0;
+            int deletarId;
+            try {
+                deletarId = Integer.parseInt(entradaId);
+            } catch (NumberFormatException e) {
+                System.out.println("ID inválido!");
+                return escolhaMenu;
+            }
             if (pessoaFisicaService.deletarPorId(deletarId) || pessoaJuridicaService.deletarPorId(deletarId)) {
                 pessoaFisicaService.deletarPorId(deletarId);
                 pessoaJuridicaService.deletarPorId(deletarId);

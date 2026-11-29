@@ -1,9 +1,12 @@
 package menu;
 
 import entities.Material;
+import entities.MaterialSolicitado;
 import entities.OrdemServico;
 import entities.PessoaFisica;
 import entities.PessoaJuridica;
+import entities.SolicitacaoRetirada;
+import entities.Classificadores.StatusSolicitacaoRetirada;
 import repository.EnderecoRepository;
 import repository.PessoaFisicaRepository;
 import repository.PessoaJuridicaRepository;
@@ -11,6 +14,7 @@ import repository.TelefoneRepository;
 import service.OperacoesReciclagemService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
+import service.SolicitacaoRetiradaService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +27,7 @@ public class MenuOperacoes {
     public static void executar() {
         Scanner sc = new Scanner(System.in);
         OperacoesReciclagemService operacoesService = new OperacoesReciclagemService();
+        SolicitacaoRetiradaService solicitacaoService = new SolicitacaoRetiradaService();
         List<Material> estoquetemporarioList = new ArrayList<>();
         
         // Instanciando os serviços de clientes 
@@ -42,6 +47,8 @@ public class MenuOperacoes {
             System.out.println("3 - Processar Triagem do Pátio");
             System.out.println("4 - Tratar Materiais (Lavar/Prensar)");
             System.out.println("5 - Gerar OS de Venda (Comprador)");
+            System.out.println("6 - Listar solicitações de retirada abertas");
+            System.out.println("7 - Atualizar status de solicitação de retirada");
             System.out.println("0 - Voltar");
             System.out.print("Escolha uma opção: ");
             
@@ -143,6 +150,73 @@ public class MenuOperacoes {
                         }
                     } else {
                         System.out.println("Erro: Comprador não encontrado.");
+                    }
+                    break;
+
+                case 6:
+                    try {
+                        List<SolicitacaoRetirada> solicitacoes = solicitacaoService.listarAbertas();
+                        if (solicitacoes.isEmpty()) {
+                            System.out.println("Não há solicitações de retirada abertas.");
+                        } else {
+                            for (SolicitacaoRetirada solicitacao : solicitacoes) {
+                                System.out.println("\nSolicitação #" + solicitacao.getId()
+                                        + " | Cliente: " + solicitacao.getClienteId()
+                                        + " | Status: " + solicitacao.getStatus());
+                                System.out.println("Abertura: " + solicitacao.getDataAbertura()
+                                        + " | Retirada desejada: " + solicitacao.getDataRetirada());
+                                System.out.println("Endereço: " + solicitacao.getEnderecoRetirada());
+                                for (MaterialSolicitado material : solicitacao.getMateriais()) {
+                                    System.out.println("- " + material.getTipo()
+                                            + ": " + material.getPesoKg() + " kg");
+                                }
+                            }
+                        }
+                    } catch (IllegalStateException erro) {
+                        System.out.println("Não foi possível listar as solicitações: " + erro.getMessage());
+                    }
+                    break;
+
+                case 7:
+                    System.out.print("ID da solicitação: ");
+                    int solicitacaoId;
+                    try {
+                        solicitacaoId = Integer.parseInt(sc.nextLine());
+                    } catch (NumberFormatException erro) {
+                        System.out.println("ID inválido.");
+                        break;
+                    }
+
+                    StatusSolicitacaoRetirada[] statusDisponiveis = StatusSolicitacaoRetirada.values();
+                    System.out.println("Novo status:");
+                    for (int i = 1; i < statusDisponiveis.length; i++) {
+                        System.out.println(i + " - " + statusDisponiveis[i]);
+                    }
+
+                    int opcaoStatus;
+                    try {
+                        opcaoStatus = Integer.parseInt(sc.nextLine());
+                    } catch (NumberFormatException erro) {
+                        System.out.println("Opção de status inválida.");
+                        break;
+                    }
+
+                    if (opcaoStatus < 1 || opcaoStatus >= statusDisponiveis.length) {
+                        System.out.println("Opção de status inválida.");
+                        break;
+                    }
+
+                    try {
+                        boolean atualizada = solicitacaoService.atualizarStatus(
+                                solicitacaoId, statusDisponiveis[opcaoStatus]);
+                        if (atualizada) {
+                            System.out.println("Status atualizado para "
+                                    + statusDisponiveis[opcaoStatus] + ".");
+                        } else {
+                            System.out.println("Solicitação não encontrada.");
+                        }
+                    } catch (IllegalArgumentException | IllegalStateException erro) {
+                        System.out.println("Não foi possível atualizar o status: " + erro.getMessage());
                     }
                     break;
 

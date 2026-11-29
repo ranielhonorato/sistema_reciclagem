@@ -2,26 +2,26 @@ package entities;
 
 public class Usuario {
     protected int idUsuario;
-    protected int idFuncionario;
+    protected Funcionario idFuncionario;
     protected String nomeUsuario;
     protected String senha;
 
     public Usuario () {}
 
     
-    public Usuario(int idFuncionario, String nomeUsuario, String senha) {
+    public Usuario(Funcionario idFuncionario, String nomeUsuario, String senha) {
         this.idFuncionario = idFuncionario;
         this.nomeUsuario = nomeUsuario;
         this.senha = senha;        
     }
 
-    public Usuario(int idUsuario, int idFuncionario, String nomeUsuario){
+    public Usuario(int idUsuario, Funcionario idFuncionario, String nomeUsuario){
         this.idUsuario = idUsuario;
         this.idFuncionario = idFuncionario;
         this.nomeUsuario = nomeUsuario;
     }
 
-    public Usuario(int idUsuario, int idFuncionario, String nomeUsuario, String senha) {
+    public Usuario(int idUsuario, Funcionario idFuncionario, String nomeUsuario, String senha) {
         this(idFuncionario, nomeUsuario, senha);
         this.idUsuario = idUsuario;
     }
@@ -35,11 +35,11 @@ public class Usuario {
     }
 
     public int getIdFuncionario() {
-        return idFuncionario;
+        return idFuncionario.getIdFuncionario();
     }
 
     public void setIdFuncionario(int idFuncionario) {
-        this.idFuncionario = idFuncionario;
+        this.idFuncionario.setIdFuncionario(idFuncionario);;
     }
 
     public String getNomeUsuario() {

@@ -2,7 +2,7 @@ package util;
 
 import conexao.ConexaoBanco;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
+import java.sql.PreparedStatement; 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.DateTimeException;
@@ -37,6 +37,7 @@ public class ValidadorDadosUtil {
         }
     }
 
+
     public void validarEmail(String email) {
         String emailLimpo = email.trim();
         if (!emailLimpo.matches("^[a-zA-Z0-9.+_%-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")) {
@@ -44,12 +45,14 @@ public class ValidadorDadosUtil {
         }
     }
 
+
     public void validarTelefone(String telefone) {
         String telefoneLimpo = telefone.trim();
         if (!telefoneLimpo.matches("[0-9]{11}")) {
             throw new IllegalArgumentException("Telefone inválido, digite um numero válido ex: (99) 9 9999-9999");
         }
     }
+
 
     public void validarCpf(String cpf) {
         if (cpf == null) {
@@ -65,6 +68,7 @@ public class ValidadorDadosUtil {
         }
     }
 
+
     public void validarCnpj(String cnpj) {
         if (cnpj == null) {
             throw new IllegalArgumentException("CNPJ inválido, digite os 14 digitos do seu CNPJ!");
@@ -79,9 +83,11 @@ public class ValidadorDadosUtil {
         }
     }
 
+
     public static boolean isString(Object obj) {
         return obj != null && obj instanceof String;
     }
+
 
     public static boolean isNumeric(String str) {
         if (str == null || str.isEmpty()) {
@@ -95,6 +101,7 @@ public class ValidadorDadosUtil {
         }
     }
 
+
     public static void validarEstado(String estado) {
         if (estado == null || estado.isBlank()) {
             throw new IllegalArgumentException("Estado (UF) é obrigatório.");
@@ -104,6 +111,7 @@ public class ValidadorDadosUtil {
             throw new IllegalArgumentException("UF deve ter 2 letras. Recebido: " + estado);
         }
     }
+
 
     public void validarCEP(String cep) {
         if (cep == null || cep.isBlank()) {
@@ -115,6 +123,7 @@ public class ValidadorDadosUtil {
         }
     }
 
+
     public static void validarLogradouro(String nomeRua) {
         if (nomeRua == null || nomeRua.isBlank()) {
             throw new IllegalArgumentException("Erro: O nome do Logradouro não pode ser vazio.");
@@ -124,6 +133,7 @@ public class ValidadorDadosUtil {
             throw new IllegalArgumentException("Erro: O nome do Logradouro possui caracteres inválidos.");
         }
     }
+
 
     public static void validarBairro(String bairro) {
         if (bairro == null || bairro.isBlank()) {
@@ -135,6 +145,7 @@ public class ValidadorDadosUtil {
         }
     }
 
+
     public static void validarCep(String cep) {
         if (cep == null || cep.isBlank()) {
             throw new IllegalArgumentException("Erro: O cep não pode ser vazio.");
@@ -144,6 +155,7 @@ public class ValidadorDadosUtil {
             throw new IllegalArgumentException("CEP inválido, digite um cep com 8 digitos ex: 00000-000 ou 00000000.");
         }
     }
+
 
     public static String validarNumeroResidencia(String valor) {
         if (valor == null) {
@@ -167,6 +179,7 @@ public class ValidadorDadosUtil {
         throw new IllegalArgumentException("Número inválido. Informe um inteiro positivo ou \"SN\".");
     }
 
+
     public LocalDate validarData(String data) {
         DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         try {
@@ -175,6 +188,7 @@ public class ValidadorDadosUtil {
             throw new IllegalArgumentException("Data inválida ou formato diferente de dd/MM/yyy!");
         }
     }
+
 
     public static boolean verificarIdBancoDados(Integer id, String tabela) {
         String sqlVerificarId = "SELECT id FROM " + tabela + " WHERE id = ?";
@@ -189,4 +203,26 @@ public class ValidadorDadosUtil {
             return false;
         }
     }
-}
+
+
+    public static boolean validarSenha(String senha) {
+        if (senha == null || senha.length() < 8) {
+            return false;
+        }
+
+        boolean temMaiuscula = false;
+        boolean temMinuscula = false;
+        boolean temNumero = false;
+
+        for (char c : senha.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                temMaiuscula = true;
+            } else if (Character.isLowerCase(c)) {
+                temMinuscula = true;
+            } else if (Character.isDigit(c)) {
+                temNumero = true;
+            }
+        }
+
+        return temMaiuscula && temMinuscula && temNumero;
+    }}

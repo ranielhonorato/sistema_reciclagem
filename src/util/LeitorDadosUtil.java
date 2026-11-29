@@ -21,6 +21,10 @@ public class LeitorDadosUtil {
         String nome;
         while (true) {
             nome = sc.nextLine();
+            if (nome.equalsIgnoreCase("sair")) {
+                return null;
+            }
+
             try {
                 validadorDadosUtil.validarNome(nome);
                 break;
@@ -369,5 +373,22 @@ public class LeitorDadosUtil {
         DateTimeFormatter formatacaoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         return LocalDate.parse(data, formatacaoData);
+    }
+
+    public String lerSenha() {
+        String senha;
+        while (true) { 
+            System.out.print("Informe a senha: ");
+            senha = sc.next();
+            if (senha.equalsIgnoreCase("sair")) {
+                return null;
+            }
+            if (validadorDadosUtil.validarSenha(senha) == true) {
+                return senha;
+
+            } else {
+                System.out.println("A senhe deve ter letra maiúscula, minúscula e número");
+            }
+        }
     }
 }

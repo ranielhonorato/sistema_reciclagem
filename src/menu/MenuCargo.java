@@ -5,161 +5,240 @@ import entities.Cargo;
 import java.sql.Connection;
 import java.util.List;
 import java.util.Scanner;
-import repository.CargoRepository;
 import service.CargoService;
-import util.*;
+import util.ValidadorDadosUtil;
 import static util.Modificar.quebrarPorPalavras;
+import static util.Modificar.limparConsole;
 
 public class MenuCargo {
-    public MenuCargo() {}
 
-    public void MenuCadastrarCargo() {
-        LeitorDadosUtil leitor = new LeitorDadosUtil();
-        CargoRepository cr = new CargoRepository();  
-        CargoService cargoService = new CargoService(cr);
-        Connection conn = ConexaoBanco.obterConexao();
-
-        System.out.println("==========================================================");
-        System.out.println("                    Cadastrando Cargo");
-        System.out.println("==========================================================");
+    public void executar() {
+        Scanner scanner = new Scanner(System.in);
 
         while (true) {
-            System.out.print("Nome do cargo (ou 'sair' para encerrar): ");
-            String nome = leitor.lerNome();
-            if (nome.equalsIgnoreCase("sair")) {
-                break;
+            limparConsole();
+            System.out.println("==================================================");
+            System.out.println("                  Menu de Cargos");
+            System.out.println("==================================================");
+            System.out.println("[1] - Cadastrar cargo");
+            System.out.println("[2] - Editar cargo");
+            System.out.println("[3] - Deletar cargo");
+            System.out.println("[0] - Voltar");
+            System.out.println("==================================================");
+            System.out.print("Informe o número ou nome da opção: ");
+
+            String opcao = scanner.nextLine().trim();
+
+            if (opcao.equals("0") || opcao.equalsIgnoreCase("voltar")
+                    || opcao.equalsIgnoreCase("sair")) {
+                return;
             }
-
-            System.out.print("Descrição do cargo: ");
-            String descricao = leitor.lerNome();
-            if (descricao.equalsIgnoreCase("sair")) {
-                break;
+            if (opcao.equals("1") || opcao.equalsIgnoreCase("cadastrar")) {
+                menuCadastrarCargo();
+            } else if (opcao.equals("2") || opcao.equalsIgnoreCase("editar")) {
+                menuEditarCargo();
+            } else if (opcao.equals("3") || opcao.equalsIgnoreCase("deletar")
+                    || opcao.equalsIgnoreCase("excluir")) {
+                menuDeletarCargo();
+            } else {
+                System.out.println("Opção inválida. Tente novamente.");
             }
-
-            double salario = leitor.lerSalario();
-
-            Cargo cargo = new Cargo(nome, salario, descricao);
-            int idGerado = cargoService.cadastrarCargo(conn, cargo);
-            System.out.println("Cargo cadastrado com sucesso. ID: " + idGerado);
-            System.out.println("**********************************************************");
         }
     }
 
-    public void menuDeletarCargo() {
-        Scanner sc = new Scanner(System.in);
-        System.out.println("==========================================================");
-        System.out.println("                    Deletando Cargo");
-        System.out.println("==========================================================");
+    public void menuCadastrarCargo() {
+        CargoService cargoService = new CargoService();
+        Scanner scanner = new Scanner(System.in);
+        ValidadorDadosUtil validador = new ValidadorDadosUtil();
 
-        CargoRepository cr = new CargoRepository();
-        CargoService cargoService = new CargoService(cr);
-        List<Cargo> cg = cargoService.listarTodosOsCargos();
         while (true) {
-
-        if (!cg.isEmpty()) {
-            for (Cargo x : cg) {
-                System.out.println("ID: " + cargoService.getIDCargo(x));
-                System.out.println("Cargo: " + x.getNomeCargo());
-                System.out.println("Salário: " + x.getValorSalario());
-                System.out.println("a**********************************************************");
-            }
-            System.out.print("Informe o ID do cargo que você deseja deletar: ");
-            String idS = sc.next();
-            if (idS.toLowerCase().equals("sair")) {
+            limparConsole();
+            System.out.println("==================================================");
+            System.out.println("                 Cadastrando Cargo");
+            System.out.println("==================================================");
+            System.out.print("Nome do cargo (ou 'sair'): ");
+            String nome = scanner.nextLine().trim();
+            if (nome.equalsIgnoreCase("sair")) {
                 break;
-            } else {
-
-                int id = Integer.parseInt(idS);
-                cargoService.deletarCargo(id);
+            }
+            if (nome.isBlank()) {
+                System.out.println("O nome do cargo não pode ser vazio.");
+                continue;
+            }
+            if (cargoService.getCargoPorNome(nome) != null) {
+                System.out.println("Já existe um cargo com esse nome.");
+                continue;
             }
 
-        } else {
-            System.out.print("Não há nenhum cargo cadastrado no sistema.");
-            break;
+            System.out.print("Descrição do cargo (ou 'sair'): ");
+            String descricao = scanner.nextLine().trim();
+            if (descricao.equalsIgnoreCase("sair")) {
+                break;
+            }
+            if (descricao.isBlank()) {
+                System.out.println("A descrição não pode ser vazia.");
+                continue;
+            }
+
+            Double salario = lerSalario(scanner, validador);
+            if (salario == null) {
+                break;
+            }
+
+            Connection conn = ConexaoBanco.obterConexao();
+            if (conn == null) {
+                System.out.println("Não foi possível abrir a conexão com o banco de dados.");
+                break;
+            }
+
+            try {
+                Cargo cargo = new Cargo(nome, salario, descricao);
+                int idGerado = cargoService.cadastrarCargo(conn, cargo);
+                System.out.println("Cargo cadastrado com sucesso. ID: " + idGerado);
+            } catch (RuntimeException e) {
+                System.out.println(e.getMessage());
+            } finally {
+                try {
+                    conn.close();
+                } catch (java.sql.SQLException e) {
+                    System.out.println("Erro ao fechar a conexão: " + e.getMessage());
+                }
             }
         }
     }
 
     public void menuEditarCargo() {
-        Scanner sc = new Scanner(System.in);
-        LeitorDadosUtil leitor = new LeitorDadosUtil();
-        CargoRepository cr = new CargoRepository();
-        CargoService cargoService = new CargoService(cr);
+        Scanner scanner = new Scanner(System.in);
+        CargoService cargoService = new CargoService();
+        ValidadorDadosUtil validador = new ValidadorDadosUtil();
 
         while (true) {
-            System.out.println("\n\n==========================================================");
-            System.out.println("                      Editando cargo");
-            System.out.println("==========================================================");
-            System.out.println("Qual informação você deseja editar? ");
-            System.out.println("[1] Nome");
-            System.out.println("[2] Descrição");
-            System.out.println("[3] Salário");
-            System.out.println("[4] Sair");
-            System.out.println("==========================================================");
-            System.out.println("Informe o número ou nome da informação que você deseja editar: ");
-            String opcao = sc.nextLine().trim().toLowerCase();
-
-            if (opcao.equals("4") || opcao.equals("sair")) {
+            limparConsole();
+            System.out.println("==================================================");
+            System.out.println("                   Editando Cargo");
+            System.out.println("==================================================");
+            System.out.print("Informe o ID ou nome do cargo (ou 'sair'): ");
+            String identificador = scanner.nextLine().trim();
+            if (identificador.equalsIgnoreCase("sair")) {
                 break;
             }
-
-            boolean opcaoValida = opcao.equals("1") || opcao.equals("nome")
-                    || opcao.equals("2") || opcao.equals("descricao") || opcao.equals("descrição")
-                    || opcao.equals("3") || opcao.equals("salario") || opcao.equals("salário");
-
-            if (!opcaoValida) {
-                System.out.println("Informe o número ou nome referente a uma das opções.");
+            
+            Cargo cargo = buscarCargo(cargoService, identificador);
+            if (cargo == null) {
+                System.out.println("Cargo não encontrado.");
                 continue;
             }
 
-            List<Cargo> cargos = cargoService.listarTodosOsCargos();
-            if (cargos.isEmpty()) {
-                System.out.println("Não há nenhum cargo cadastrado no sistema.");
-                break;
-            }
+            System.out.println("Cargo selecionado: " + cargo.getNomeCargo());
+            System.out.println("[1] - Nome");
+            System.out.println("[2] - Descrição");
+            System.out.println("[3] - Salário");
+            System.out.println("[0] - Cancelar");
+            System.out.print("Informe o campo que deseja editar: ");
+            String opcao = scanner.nextLine().trim();
 
-            for (Cargo x : cargos) {
-                System.out.println("ID: " + x.getIdCargo());     
-                System.out.println("Cargo: " + x.getNomeCargo());
-                System.out.println("Salário: " + x.getValorSalario());
-                System.out.println("**********************************************************");
-            }
-
-            System.out.println("Informe ID do cargo que você deseja editar (ou 'sair'):");
-            String opcao2 = sc.nextLine().trim();
-            if (opcao2.equalsIgnoreCase("sair")) {
-                break;
-            }
-
-            int id;
-            try {
-                id = Integer.parseInt(opcao2);
-            } catch (NumberFormatException e) {
-                System.out.println("ID inválido. Digite um número.");
+            if (opcao.equals("0") || opcao.equalsIgnoreCase("cancelar")) {
                 continue;
             }
 
-            System.out.println("**********************************************************");
-
-            boolean editado;
-
-            if (opcao.equals("1") || opcao.equals("nome")) {
-                System.out.print("Novo nome: ");
-                editado = cargoService.editarNomeCargo(id, leitor.lerNome());
-
-            } else if (opcao.equals("2") || opcao.equals("descricao") || opcao.equals("descrição")) {
-                System.out.print("Nova descrição: ");
-                editado = cargoService.editarDescricaoCargo(id, leitor.lerNome());
-
+            boolean editado = false;
+            if (opcao.equals("1") || opcao.equalsIgnoreCase("nome")) {
+                System.out.print("Novo nome (ou 'sair'): ");
+                String novoNome = scanner.nextLine().trim();
+                if (novoNome.equalsIgnoreCase("sair")) continue;
+                if (novoNome.isBlank()) {
+                    System.out.println("O nome não pode ser vazio.");
+                    continue;
+                }
+                if (cargoService.getCargoPorNome(novoNome) != null) {
+                    System.out.println("Já existe um cargo com esse nome.");
+                    continue;
+                }
+                editado = cargoService.editarNomeCargo(cargo.getIdCargo(), novoNome);
+            } else if (opcao.equals("2") || opcao.equalsIgnoreCase("descricao")
+                    || opcao.equalsIgnoreCase("descrição")) {
+                System.out.print("Nova descrição (ou 'sair'): ");
+                String novaDescricao = scanner.nextLine().trim();
+                if (novaDescricao.equalsIgnoreCase("sair")) continue;
+                if (novaDescricao.isBlank()) {
+                    System.out.println("A descrição não pode ser vazia.");
+                    continue;
+                }
+                editado = cargoService.editarDescricaoCargo(cargo.getIdCargo(), novaDescricao);
+            } else if (opcao.equals("3") || opcao.equalsIgnoreCase("salario")
+                    || opcao.equalsIgnoreCase("salário")) {
+                Double novoSalario = lerSalario(scanner, validador);
+                if (novoSalario == null) continue;
+                editado = cargoService.editarSalarioCargo(cargo.getIdCargo(), novoSalario);
             } else {
-                editado = cargoService.editarSalarioCargo(id, leitor.lerSalario());
+                System.out.println("Opção inválida.");
+                continue;
             }
 
             System.out.println(editado
                     ? "Cargo editado com sucesso."
-                    : "Nenhum cargo com o ID " + id + " foi encontrado.");
+                    : "Não foi possível editar o cargo.");
         }
-        sc.close();
+    }
+
+    public void menuDeletarCargo() {
+        Scanner scanner = new Scanner(System.in);
+        CargoService cargoService = new CargoService();
+
+        while (true) {
+            limparConsole();
+            System.out.println("==================================================");
+            System.out.println("                   Deletando Cargo");
+            System.out.println("==================================================");
+            System.out.print("Informe o ID ou nome do cargo (ou 'sair'): ");
+            String identificador = scanner.nextLine().trim();
+            if (identificador.equalsIgnoreCase("sair")) break;
+
+            Cargo cargo = buscarCargo(cargoService, identificador);
+            if (cargo == null) {
+                System.out.println("Cargo não encontrado.");
+                continue;
+            }
+
+            System.out.print("Confirmar exclusão de \"" + cargo.getNomeCargo()
+                    + "\"? (s/n): ");
+            String confirmacao = scanner.nextLine().trim();
+            if (!confirmacao.equalsIgnoreCase("s")
+                    && !confirmacao.equalsIgnoreCase("sim")) {
+                System.out.println("Exclusão cancelada.");
+                continue;
+            }
+
+            boolean deletado = cargoService.deletarCargo(cargo.getIdCargo());
+            System.out.println(deletado
+                    ? "Cargo deletado com sucesso."
+                    : "Não foi possível deletar o cargo.");
+        }
+    }
+
+    private Cargo buscarCargo(CargoService cargoService, String identificador) {
+        if (identificador.matches("\\d+")) {
+            return cargoService.getCargoPorID(Integer.parseInt(identificador));
+        }
+        return cargoService.getCargoPorNome(identificador);
+    }
+
+    private Double lerSalario(Scanner scanner, ValidadorDadosUtil validador) {
+        while (true) {
+            System.out.print("Informe o salário (ou 'sair'): ");
+            String entrada = scanner.nextLine().trim();
+            if (entrada.equalsIgnoreCase("sair")) return null;
+
+            try {
+                double salario = Double.parseDouble(entrada);
+                validador.validarSalario(salario);
+                return salario;
+            } catch (NumberFormatException e) {
+                System.out.println("Salário inválido. Digite um número.");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 
     public Cargo menuSelecionarCargo() {
@@ -205,7 +284,6 @@ public class MenuCargo {
 
     public static void main(String[] args) {
         MenuCargo mc = new MenuCargo();
-        Cargo x = mc.menuSelecionarCargo();
-        System.out.println(x);
+        mc.executar();
     }
 }

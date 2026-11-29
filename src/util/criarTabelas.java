@@ -111,13 +111,51 @@ public class criarTabelas {
                 + ");";
 
         String sqlUsuarios = "CREATE TABLE IF NOT EXISTS Usuarios ("
-                    + "idUsuario INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "idFuncionario INT NOT NULL, "
-                    + "usuario VARCHAR(100) NOT NULL UNIQUE, "
-                    + "senha TEXT NOT NULL, "
-                    + "CONSTRAINT fk_Usuarios_Funcionario FOREIGN KEY (idFuncionario) REFERENCES Funcionario(idFuncionario)"
-                    + ")";
+                + "idUsuario INT AUTO_INCREMENT PRIMARY KEY, "
+                + "idFuncionario INT NOT NULL, "
+                + "usuario VARCHAR(100) NOT NULL UNIQUE, "
+                + "senha TEXT NOT NULL, "
+                + "CONSTRAINT fk_Usuarios_Funcionario FOREIGN KEY (idFuncionario) REFERENCES Funcionario(idFuncionario)"
+                + ")";
+        String sqlOrdemServico = "CREATE TABLE IF NOT EXISTS tb_ordem_servico ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "cliente_id INT NOT NULL, "
+                + "tipo VARCHAR(30) NOT NULL, "
+                + "status VARCHAR(30) NOT NULL, "
+                + "data_abertura DATE NOT NULL, "
+                + "data_conclusao DATE NULL, "
+                + "CONSTRAINT fk_os_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id)"
+                + ");";
 
+        String sqlMaterial = "CREATE TABLE IF NOT EXISTS tb_material ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "tipo VARCHAR(60) NOT NULL, "
+                + "peso_kg DECIMAL(10, 2) NOT NULL, "
+                + "status VARCHAR(30) NOT NULL, "
+                + "ordem_servico_entrada_id INT NULL, "
+                + "ordem_servico_venda_id INT NULL, "
+                + "CONSTRAINT fk_material_os_entrada FOREIGN KEY (ordem_servico_entrada_id) REFERENCES tb_ordem_servico(id), "
+                + "CONSTRAINT fk_material_os_venda FOREIGN KEY (ordem_servico_venda_id) REFERENCES tb_ordem_servico(id)"
+                + ");";
+
+        String sqlSolicitacaoRetirada = "CREATE TABLE IF NOT EXISTS tb_solicitacao_retirada ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "cliente_id INT NOT NULL, "
+                + "endereco_retirada VARCHAR(255) NOT NULL, "
+                + "data_retirada DATE NOT NULL, "
+                + "data_abertura DATE NOT NULL, "
+                + "status VARCHAR(30) NOT NULL, "
+                + "CONSTRAINT fk_solicitacao_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id)"
+                + ");";
+
+        String sqlSolicitacaoMaterial = "CREATE TABLE IF NOT EXISTS tb_solicitacao_retirada_material ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "solicitacao_id INT NOT NULL, "
+                + "tipo_material VARCHAR(60) NOT NULL, "
+                + "quantidade_kg DECIMAL(10, 2) NOT NULL, "
+                + "CONSTRAINT fk_solicitacao_mat FOREIGN KEY (solicitacao_id) REFERENCES tb_solicitacao_retirada(id) ON DELETE CASCADE"
+                + ");";
+        
         String sql1 =
             "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
             "('Diretor(a) Executivo(a) (CEO)', 45000.00, " +

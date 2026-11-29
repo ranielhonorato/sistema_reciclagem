@@ -1,18 +1,25 @@
 package menu;
 
 import entities.Endereco;
+import entities.MaterialSolicitado;
 import entities.PessoaFisica;
 import entities.PessoaJuridica;
+import entities.SolicitacaoRetirada;
 import entities.Telefone;
+import entities.Classificadores.StatusSolicitacaoRetirada;
 import repository.EnderecoRepository;
 import repository.PessoaFisicaRepository;
 import repository.PessoaJuridicaRepository;
 import repository.TelefoneRepository;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
+import service.SolicitacaoRetiradaService;
 import util.ValidadorDadosUtil;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +33,7 @@ public class MenuCliente {
         PessoaJuridicaRepository pessoaJuridicaRepository = new PessoaJuridicaRepository(telefoneRepository, enderecoRepository);
         PessoaFisicaService pessoaFisicaService = new PessoaFisicaService(pessoaFisicaRepository);
         PessoaJuridicaService pessoaJuridicaService = new PessoaJuridicaService(pessoaJuridicaRepository);
+        SolicitacaoRetiradaService solicitacaoService = new SolicitacaoRetiradaService();
         ValidadorDadosUtil validadorDadosUtil = new ValidadorDadosUtil();
 
         Endereco endereco = null;
@@ -34,7 +42,7 @@ public class MenuCliente {
         LocalDate dataNascimento = null;
 
         int escolhaMenu;
-        int totalOpcoes = 5;
+        int totalOpcoes = 7;
         do {
             System.out.println("\n========== MENU CLIENTE ==========");
             System.out.println("1 - Cadastrar cliente pessoa física");
@@ -42,6 +50,8 @@ public class MenuCliente {
             System.out.println("3 - Buscar cliente por ID");
             System.out.println("4 - Listar todos os clientes");
             System.out.println("5 - Deletar cliente");
+            System.out.println("6 - Solicitar retirada de material");
+            System.out.println("7 - Consultar solicitações e status");
             System.out.println("0 - voltar (ou digite sair)");
             String opcao = sc.nextLine();
             if (opcao.trim().equalsIgnoreCase("sair")) {
@@ -55,7 +65,7 @@ public class MenuCliente {
                 continue;
             }
 
-            if (escolhaMenu > 5) {
+            if (escolhaMenu > totalOpcoes) {
                 System.out.println("Opção inválida! Tente novamente.");
             }
 
@@ -265,6 +275,73 @@ public class MenuCliente {
                 pessoaJuridicaService.deletarPorId(deletarId);
             } else {
                 System.out.println("ID: " + deletarId + " não encontrado!");
+            }
+        }
+
+        if (escolhaMenu == 6) {
+            try {
+                System.out.print("ID do cliente (tb_cliente.id): ");
+                int clienteId = Integer.parseInt(sc.nextLine());
+
+                System.out.print("Endereço completo para retirada: ");
+                String enderecoRetirada = sc.nextLine();
+
+                System.out.print("Data desejada para retirada [dd/MM/aaaa]: ");
+                LocalDate dataRetirada = LocalDate.parse(
+                        sc.nextLine(), DateTimeFormatter.ofPattern("dd/MM/uuuu"));
+
+                List<MaterialSolicitado> materiaisSolicitados = new ArrayList<>();
+                boolean adicionarOutroMaterial;
+                do {
+                    System.out.print("Tipo do material: ");
+                    String tipoMaterial = sc.nextLine();
+                    System.out.print("Quantidade em kg: ");
+                    BigDecimal quantidadeKg = new BigDecimal(sc.nextLine().replace(',', '.'));
+                    materiaisSolicitados.add(new MaterialSolicitado(tipoMaterial, quantidadeKg));
+
+                    System.out.print("Adicionar outro tipo de material? (s/n): ");
+                    adicionarOutroMaterial = sc.nextLine().trim().equalsIgnoreCase("s");
+                } while (adicionarOutroMaterial);
+
+                SolicitacaoRetirada solicitacao = new SolicitacaoRetirada(
+                        clienteId, enderecoRetirada, dataRetirada);
+                materiaisSolicitados.forEach(solicitacao::adicionarMaterial);
+
+                int idSolicitacao = solicitacaoService.abrir(solicitacao);
+                System.out.println("Solicitação #" + idSolicitacao + " aberta com status "
+                        + StatusSolicitacaoRetirada.ABERTA + ".");
+            } catch (NumberFormatException | DateTimeParseException erro) {
+                System.out.println("ID, quantidade ou data inválida: " + erro.getMessage());
+            } catch (IllegalArgumentException | IllegalStateException erro) {
+                System.out.println("Não foi possível abrir a solicitação: " + erro.getMessage());
+            }
+        }
+
+        if (escolhaMenu == 7) {
+            try {
+                System.out.print("ID do cliente (tb_cliente.id): ");
+                int clienteId = Integer.parseInt(sc.nextLine());
+                List<SolicitacaoRetirada> solicitacoes = solicitacaoService.listarPorCliente(clienteId);
+
+                if (solicitacoes.isEmpty()) {
+                    System.out.println("Nenhuma solicitação encontrada para esse ID de cliente.");
+                } else {
+                    for (SolicitacaoRetirada solicitacao : solicitacoes) {
+                        System.out.println("\nSolicitação #" + solicitacao.getId()
+                                + " | Status: " + solicitacao.getStatus()
+                                + " | Abertura: " + solicitacao.getDataAbertura()
+                                + " | Retirada desejada: " + solicitacao.getDataRetirada());
+                        System.out.println("Endereço: " + solicitacao.getEnderecoRetirada());
+                        System.out.println("Materiais:");
+                        solicitacao.getMateriais().forEach(material ->
+                                System.out.println("- " + material.getTipo()
+                                        + ": " + material.getPesoKg() + " kg"));
+                    }
+                }
+            } catch (NumberFormatException erro) {
+                System.out.println("ID de cliente inválido.");
+            } catch (IllegalArgumentException | IllegalStateException erro) {
+                System.out.println("Não foi possível consultar as solicitações: " + erro.getMessage());
             }
         }
 

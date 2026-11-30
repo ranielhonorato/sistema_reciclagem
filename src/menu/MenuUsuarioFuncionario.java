@@ -5,14 +5,12 @@ import entities.Funcionario;
 import entities.Usuario;
 import java.text.Normalizer;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 import service.CargoService;
 import service.FuncionarioService;
 import static util.Modificar.limparConsole;
 import static util.Modificar.pausar;
-import static util.Modificar.quebrarPorPalavras;
 
 public class MenuUsuarioFuncionario {
     private static final Map<Integer, String[]> OPCOES = new LinkedHashMap<>();
@@ -178,7 +176,7 @@ public class MenuUsuarioFuncionario {
             if (opcao == 1) {
                 new MenuFuncionario().executar();
             } else if (opcao == 2) {
-                consultarCargos(scanner);
+                new MenuCargo().menuVisualizarCargos(scanner);
             }
         }
     }
@@ -261,30 +259,6 @@ public class MenuUsuarioFuncionario {
                 default -> System.out.println("Opção sem ação definida.");
             }
         }
-    }
-
-    private void consultarCargos(Scanner scanner) {
-        limparConsole();
-        System.out.println("==================================================");
-        System.out.println("                  Cargos cadastrados");
-        System.out.println("==================================================");
-
-        List<Cargo> cargos = new CargoService().listarTodosOsCargos();
-        if (cargos.isEmpty()) {
-            System.out.println("Não há cargos cadastrados.");
-        } else {
-            for (Cargo cargo : cargos) {
-                System.out.println("ID: " + cargo.getIdCargo());
-                System.out.println("Nome: " + cargo.getNomeCargo());
-                System.out.println("Salário: " + cargo.getValorSalario());
-                System.out.println("Descrição:");
-                quebrarPorPalavras(cargo.getDescricao(), 50);
-                System.out.println("==================================================");
-            }
-        }
-
-        System.out.print("Pressione Enter para voltar ao menu.");
-        scanner.nextLine();
     }
 
     private static void exibirMenuCompleto() {

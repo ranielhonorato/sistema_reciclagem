@@ -1,14 +1,14 @@
 package repository;
 
+import conexao.ConexaoBanco;
+import entities.TelefoneFuncionario;
 import java.sql.Connection;
-import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.List;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import conexao.ConexaoBanco;
-import entities.TelefoneFuncionario;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TelefoneFuncionarioRepository {
     public TelefoneFuncionarioRepository(){}
@@ -62,7 +62,7 @@ public class TelefoneFuncionarioRepository {
 
 
     public List<TelefoneFuncionario> listarTodos() {
-        String sql = "SELECT idTelefone, matricula, numeroTelefone, FROM Telefone";
+        String sql = "SELECT idTelefone, matricula, numeroTelefone FROM TelefoneFuncionario";
         List<TelefoneFuncionario> telefonesDosFuncionarios = new ArrayList<>();
 
         try (Connection conn = ConexaoBanco.obterConexao();

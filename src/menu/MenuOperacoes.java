@@ -18,6 +18,7 @@ import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 import service.SolicitacaoRetiradaService;
 import static util.Modificar.limparConsole;
+import static util.Modificar.pausar;
 
 public class MenuOperacoes {
 
@@ -75,6 +76,7 @@ public class MenuOperacoes {
                 escolhaMenu = converterOpcao(sc.nextLine().trim());
             } catch (NumberFormatException e) {
                 System.out.println("Opção inválida. Tente novamente.");
+                pausar(3);
                 continue;
             }
 
@@ -82,7 +84,9 @@ public class MenuOperacoes {
                 case 1:
                     System.out.println("\n--- Abrindo OS de Coleta ---");
                     System.out.print("Digite o ID do Cliente (Pessoa Física) que solicitou: ");
-                    int idCliente = Integer.parseInt(sc.nextLine());
+                    Integer idClienteEntrada = lerInteiro(sc, "ID inválido.");
+                    if (idClienteEntrada == null) break;
+                    int idCliente = idClienteEntrada;
                     PessoaFisica cliente = pfService.buscarPorId(idCliente);
 
                     if (cliente != null && cliente.getNome() != null) {
@@ -90,20 +94,25 @@ public class MenuOperacoes {
                         System.out.println("OS aberta com sucesso! Status atual: " + novaOs.getStatus());
                     } else {
                         System.out.println("Erro: Cliente não encontrado.");
+                        pausar(3);
                     }
                     break;
 
                 case 2:
                     System.out.println("\n--- Recebendo Material de Terceiros ---");
                     System.out.print("Digite o ID do Terceiro (Pessoa Física) que está a entregar: ");
-                    int idTerceiro = Integer.parseInt(sc.nextLine());
+                    Integer idTerceiroEntrada = lerInteiro(sc, "ID inválido.");
+                    if (idTerceiroEntrada == null) break;
+                    int idTerceiro = idTerceiroEntrada;
                     PessoaFisica terceiro = pfService.buscarPorId(idTerceiro);
 
                     if (terceiro != null && terceiro.getNome() != null) {
                         System.out.print("Qual é o tipo de material? (Ex: PET, Alumínio, Papelão): ");
                         String tipo = sc.nextLine();
                         System.out.print("Qual é o peso em KG? ");
-                        double peso = Double.parseDouble(sc.nextLine());
+                        Double pesoEntrada = lerDouble(sc, "Peso inválido. Digite um número.");
+                        if (pesoEntrada == null) break;
+                        double peso = pesoEntrada;
 
                         List<Material> cargaEntrada = new ArrayList<>();
                         cargaEntrada.add(new Material(tipo, peso));
@@ -115,6 +124,7 @@ public class MenuOperacoes {
                         System.out.println("Material recebido e adicionado ao pátio da empresa!");
                     } else {
                         System.out.println("Erro: Terceiro não encontrado.");
+                        pausar(3);
                     }
                     break;
 
@@ -141,7 +151,9 @@ public class MenuOperacoes {
                 case 5:
                     System.out.println("\n--- Gerando OS de Venda ---");
                     System.out.print("Digite o ID do Comprador (Pessoa Física para teste): ");
-                    int idComprador = Integer.parseInt(sc.nextLine());
+                    Integer idCompradorEntrada = lerInteiro(sc, "ID inválido.");
+                    if (idCompradorEntrada == null) break;
+                    int idComprador = idCompradorEntrada;
                     PessoaFisica comprador = pfService.buscarPorId(idComprador);
 
                     if (comprador != null && comprador.getNome() != null) {
@@ -156,6 +168,7 @@ public class MenuOperacoes {
 
                         if (cargaParaVenda.isEmpty()) {
                             System.out.println("Erro: Não há materiais TRATADOS no estoque prontos para venda.");
+                            pausar(3);
                         } else {
                             try {
                                 OrdemServico osVenda = operacoesService.gerarOsVenda(comprador, cargaParaVenda);
@@ -165,10 +178,12 @@ public class MenuOperacoes {
                                 System.out.println("Sucesso! OS de Venda Concluída.");
                             } catch (IllegalStateException e) {
                                 System.out.println("Falha na venda: " + e.getMessage());
+                                pausar(3);
                             }
                         }
                     } else {
                         System.out.println("Erro: Comprador não encontrado.");
+                        pausar(3);
                     }
                     break;
 
@@ -183,6 +198,7 @@ public class MenuOperacoes {
                         solicitacaoId = Integer.parseInt(sc.nextLine());
                     } catch (NumberFormatException erro) {
                         System.out.println("ID inválido.");
+                        pausar(3);
                         break;
                     }
 
@@ -197,11 +213,13 @@ public class MenuOperacoes {
                         opcaoStatus = Integer.parseInt(sc.nextLine());
                     } catch (NumberFormatException erro) {
                         System.out.println("Opção de status inválida.");
+                        pausar(3);
                         break;
                     }
 
                     if (opcaoStatus < 1 || opcaoStatus >= statusDisponiveis.length) {
                         System.out.println("Opção de status inválida.");
+                        pausar(3);
                         break;
                     }
 
@@ -213,9 +231,11 @@ public class MenuOperacoes {
                                     + statusDisponiveis[opcaoStatus] + ".");
                         } else {
                             System.out.println("Solicitação não encontrada.");
+                            pausar(3);
                         }
                     } catch (IllegalArgumentException | IllegalStateException erro) {
                         System.out.println("Não foi possível atualizar o status: " + erro.getMessage());
+                        pausar(3);
                     }
                     break;
 
@@ -225,6 +245,7 @@ public class MenuOperacoes {
 
                 default:
                     System.out.println("Opção inválida! Tente novamente.");
+                    pausar(3);
             }
 
         } while (escolhaMenu != 0);
@@ -253,6 +274,7 @@ public class MenuOperacoes {
                 listarSolicitacoesAbertas(solicitacaoService);
             } else {
                 System.out.println("Opção inválida. Tente novamente.");
+                pausar(3);
             }
         }
     }
@@ -279,6 +301,27 @@ public class MenuOperacoes {
             }
         } catch (IllegalStateException erro) {
             System.out.println("Não foi possível listar as solicitações: " + erro.getMessage());
+            pausar(3);
+        }
+    }
+
+    private static Integer lerInteiro(Scanner scanner, String mensagemErro) {
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException erro) {
+            System.out.println(mensagemErro);
+            pausar(3);
+            return null;
+        }
+    }
+
+    private static Double lerDouble(Scanner scanner, String mensagemErro) {
+        try {
+            return Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+        } catch (NumberFormatException erro) {
+            System.out.println(mensagemErro);
+            pausar(3);
+            return null;
         }
     }
 }

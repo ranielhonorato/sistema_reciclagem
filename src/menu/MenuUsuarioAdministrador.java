@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Scanner;
 import static util.Modificar.limparConsole;
+import static util.Modificar.pausar;
 
 public class MenuUsuarioAdministrador {
 
@@ -80,6 +81,7 @@ public class MenuUsuarioAdministrador {
 
             if (opcao == null) {
                 System.out.println("Opção inválida. Tente novamente.\n");
+                pausar(3);
                 continue;
             }
 

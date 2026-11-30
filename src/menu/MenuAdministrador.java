@@ -7,6 +7,7 @@ import entities.Admin;
 import service.AdminService;
 import util.ValidadorDadosUtil;
 import static util.Modificar.limparConsole;
+import static util.Modificar.pausar;
 
 public class MenuAdministrador {
 
@@ -47,6 +48,7 @@ public class MenuAdministrador {
             }
 
             System.out.println("Opção inválida. Tente novamente.");
+            pausar(3);
         }
     }
 
@@ -69,6 +71,7 @@ public class MenuAdministrador {
             Admin admin = buscarAdministrador(adminService, identificador);
             if (admin == null) {
                 System.out.println("Administrador não encontrado.");
+                pausar(3);
                 continue;
             }
 
@@ -93,10 +96,12 @@ public class MenuAdministrador {
                 }
                 if (novoUsuario.isBlank()) {
                     System.out.println("O nome de usuário não pode ser vazio.");
+                    pausar(3);
                     continue;
                 }
                 if (adminService.getAdminPorNome(novoUsuario) != null) {
                     System.out.println("Já existe um administrador com esse nome de usuário.");
+                    pausar(3);
                     continue;
                 }
 
@@ -120,6 +125,7 @@ public class MenuAdministrador {
                     }
                     System.out.println(
                             "A senha deve ter 8 caracteres, letra maiúscula, letra minúscula e número.");
+                    pausar(3);
                 }
 
                 if (novaSenha.equalsIgnoreCase("sair")) {
@@ -133,6 +139,7 @@ public class MenuAdministrador {
                         : "Não foi possível editar o administrador.");
             } else {
                 System.out.println("Opção inválida.");
+                pausar(3);
             }
         }
     }
@@ -156,6 +163,7 @@ public class MenuAdministrador {
             Admin admin = buscarAdministrador(adminService, identificador);
             if (admin == null) {
                 System.out.println("Administrador não encontrado.");
+                pausar(3);
                 continue;
             }
 
@@ -196,6 +204,7 @@ public class MenuAdministrador {
 
             if (nomeUsuario.isEmpty()) {
                 System.out.println("O nome de usuário não pode ser vazio.");
+                pausar(3);
                 continue;
             }
             if (nomeUsuario.equalsIgnoreCase("sair")) {
@@ -203,6 +212,7 @@ public class MenuAdministrador {
             }
             if (adminService.getAdminPorNome(nomeUsuario) != null) {
                 System.out.println("Já existe um administrador com esse nome de usuário.");
+                pausar(3);
                 continue;
             }
 
@@ -218,6 +228,7 @@ public class MenuAdministrador {
                     break;
                 }
                 System.out.println("A senha deve ter 8 caracteres, letra maiúscula, letra minúscula e número.");
+                pausar(3);
             }
 
             if (senha.equalsIgnoreCase("sair")) {

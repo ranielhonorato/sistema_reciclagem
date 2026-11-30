@@ -23,6 +23,7 @@ public class ValidadorDadosUtil {
         }
     }
 
+    
     public void validarNome(String nome) {
         if (nome == null) {
             throw new IllegalArgumentException("O nome não pode ser nulo!");

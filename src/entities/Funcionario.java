@@ -78,6 +78,14 @@ public class Funcionario {
         this.matricula = matricula;
     }
 
+    public Cargo getCargo() {
+        return this.cargo;
+    }
+
+    public EnderecoFuncionario getEnderecoFuncionario() {
+        return this.enderecoFuncionario;
+    }
+
     public int getIdEndereco() {
         return this.enderecoFuncionario.getIdEndereco();
     }

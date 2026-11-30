@@ -2,6 +2,7 @@ package menu;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Scanner;
 
 import conexao.ConexaoBanco;
@@ -16,6 +17,7 @@ import service.TelefoneFuncionarioService;
 import util.ValidadorDadosUtil;
 
 import static util.Modificar.limparConsole;
+import static util.Modificar.pausar;
 
 public class MenuFuncionario {
 
@@ -30,6 +32,8 @@ public class MenuFuncionario {
             System.out.println("[1] - Cadastrar funcionário");
             System.out.println("[2] - Editar funcionário");
             System.out.println("[3] - Deletar funcionário");
+            System.out.println("[4] - Listar todos os funcionários");
+            System.out.println("[5] - Pesquisar funcionário");
             System.out.println("[0] - Voltar");
             System.out.println("==================================================");
             System.out.print("Informe o número ou nome da opção: ");
@@ -47,8 +51,133 @@ public class MenuFuncionario {
             } else if (opcao.equals("3") || opcao.equalsIgnoreCase("deletar")
                     || opcao.equalsIgnoreCase("excluir")) {
                 menuDeletarFuncionario();
+            } else if (opcao.equals("4") || opcao.equalsIgnoreCase("listar")
+                    || opcao.equalsIgnoreCase("visualizar")) {
+                menuListarFuncionarios(scanner);
+            } else if (opcao.equals("5") || opcao.equalsIgnoreCase("pesquisar")
+                    || opcao.equalsIgnoreCase("buscar")) {
+                menuPesquisarFuncionario(scanner);
             } else {
                 System.out.println("Opção inválida. Tente novamente.");
+                pausar(3);
+            }
+        }
+    }
+
+    private void menuListarFuncionarios(Scanner scanner) {
+        limparConsole();
+        System.out.println("==================================================");
+        System.out.println("             Funcionários cadastrados");
+        System.out.println("==================================================");
+
+        List<Funcionario> funcionarios = new FuncionarioService().listarTodos();
+        if (funcionarios.isEmpty()) {
+            System.out.println("Não há funcionários cadastrados.");
+        } else {
+            for (Funcionario funcionario : funcionarios) {
+                System.out.println("ID: " + funcionario.getIdFuncionario());
+                System.out.println("Nome: " + funcionario.getNomeCompleto());
+                System.out.println("CPF: " + funcionario.getCpf());
+                System.out.println("Matrícula: " + funcionario.getMatricula());
+                Cargo cargo = funcionario.getCargo();
+                System.out.println("Cargo: "
+                        + (cargo == null ? "Não informado" : cargo.getNomeCargo()));
+                System.out.println("==================================================");
+            }
+        }
+
+        System.out.print("Pressione Enter para voltar ao menu.");
+        scanner.nextLine();
+    }
+
+    private void menuPesquisarFuncionario(Scanner scanner) {
+        limparConsole();
+        System.out.println("==================================================");
+        System.out.println("             Pesquisar funcionário");
+        System.out.println("==================================================");
+        System.out.print("Informe o ID ou nome do funcionário (ou 'voltar'): ");
+        String termo = scanner.nextLine().trim();
+        if (termo.equalsIgnoreCase("voltar") || termo.equalsIgnoreCase("sair")) {
+            return;
+        }
+        if (termo.isBlank()) {
+            System.out.println("Informe um ID ou nome para pesquisar.");
+            pausar(3);
+            return;
+        }
+
+        FuncionarioService funcionarioService = new FuncionarioService();
+        List<Funcionario> resultados;
+        if (termo.matches("\\d+")) {
+            Funcionario funcionario;
+            try {
+                funcionario = funcionarioService.getFuncionario(Integer.parseInt(termo));
+            } catch (NumberFormatException e) {
+                System.out.println("ID inválido.");
+                pausar(3);
+                return;
+            }
+            resultados = funcionario == null ? List.of() : List.of(funcionario);
+        } else {
+            resultados = funcionarioService.listarTodos().stream()
+                    .filter(funcionario -> funcionario.getNomeCompleto() != null
+                            && funcionario.getNomeCompleto().toLowerCase()
+                                    .contains(termo.toLowerCase()))
+                    .toList();
+        }
+
+        if (resultados.isEmpty()) {
+            System.out.println("Nenhum funcionário encontrado.");
+            pausar(3);
+            return;
+        }
+
+        List<TelefoneFuncionario> telefones = new TelefoneFuncionarioService().listarTodos();
+        for (Funcionario funcionario : resultados) {
+            exibirDadosFuncionario(funcionario, telefones);
+        }
+
+        System.out.print("Pressione Enter para voltar ao menu.");
+        scanner.nextLine();
+    }
+
+    private void exibirDadosFuncionario(
+            Funcionario funcionario, List<TelefoneFuncionario> telefones) {
+        System.out.println("==================================================");
+        System.out.println("ID: " + funcionario.getIdFuncionario());
+        System.out.println("Nome: " + funcionario.getNomeCompleto());
+        System.out.println("CPF: " + funcionario.getCpf());
+        System.out.println("Matrícula: " + funcionario.getMatricula());
+
+        Cargo cargo = funcionario.getCargo();
+        System.out.println("Cargo: "
+                + (cargo == null ? "Não informado" : cargo.getNomeCargo()));
+        if (cargo != null) {
+            System.out.println("Salário: " + cargo.getValorSalario());
+            System.out.println("Descrição do cargo: " + cargo.getDescricao());
+        }
+
+        EnderecoFuncionario endereco = funcionario.getEnderecoFuncionario();
+        if (endereco == null) {
+            System.out.println("Endereço: Não informado");
+        } else {
+            System.out.println("Endereço: " + endereco.getLogradouro() + ", "
+                    + endereco.getNumero() + ", " + endereco.getComplemento());
+            System.out.println("Bairro: " + endereco.getBairro());
+            System.out.println("Cidade: " + endereco.getCidade());
+            System.out.println("Estado: " + endereco.getEstado());
+            System.out.println("CEP: " + endereco.getCep());
+        }
+
+        List<TelefoneFuncionario> telefonesFuncionario = telefones.stream()
+                .filter(telefone -> funcionario.getMatricula() != null
+                        && funcionario.getMatricula().equals(telefone.getMatricula()))
+                .toList();
+        if (telefonesFuncionario.isEmpty()) {
+            System.out.println("Telefone: Não informado");
+        } else {
+            for (TelefoneFuncionario telefone : telefonesFuncionario) {
+                System.out.println("Telefone: " + telefone.getNumeroTelefone());
             }
         }
     }
@@ -72,6 +201,7 @@ public class MenuFuncionario {
             if (nome.equalsIgnoreCase("sair")) break;
             if (nome.isBlank()) {
                 System.out.println("O nome não pode ser vazio.");
+                pausar(3);
                 continue;
             }
 
@@ -85,6 +215,7 @@ public class MenuFuncionario {
                     break;
                 } catch (IllegalArgumentException e) {
                     System.out.println(e.getMessage());
+                    pausar(3);
                 }
             }
             if (cpf.equalsIgnoreCase("sair")) break;
@@ -94,6 +225,7 @@ public class MenuFuncionario {
             if (matricula.equalsIgnoreCase("sair")) break;
             if (matricula.isBlank()) {
                 System.out.println("A matrícula não pode ser vazia.");
+                pausar(3);
                 continue;
             }
 
@@ -110,6 +242,7 @@ public class MenuFuncionario {
                     break;
                 } catch (IllegalArgumentException e) {
                     System.out.println(e.getMessage());
+                    pausar(3);
                 }
             }
             if (telefone.equalsIgnoreCase("sair")) break;
@@ -169,12 +302,14 @@ public class MenuFuncionario {
                 id = Integer.parseInt(entrada);
             } catch (NumberFormatException e) {
                 System.out.println("ID inválido. Digite um número.");
+                pausar(3);
                 continue;
             }
 
             Funcionario funcionario = funcionarioService.getFuncionario(id);
             if (funcionario == null) {
                 System.out.println("Funcionário não encontrado.");
+                pausar(3);
                 continue;
             }
 
@@ -194,6 +329,7 @@ public class MenuFuncionario {
                 if (novoNome.equalsIgnoreCase("sair")) continue;
                 if (novoNome.isBlank()) {
                     System.out.println("O nome não pode ser vazio.");
+                    pausar(3);
                     continue;
                 }
                 editado = funcionarioService.editarCampo(id, "nomeCompleto", novoNome);
@@ -208,12 +344,14 @@ public class MenuFuncionario {
                         break;
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
+                        pausar(3);
                     }
                 }
                 if (novoCpf.equalsIgnoreCase("sair")) continue;
                 editado = funcionarioService.editarCampo(id, "cpf", novoCpf);
             } else {
                 System.out.println("Opção inválida.");
+                pausar(3);
                 continue;
             }
 
@@ -241,12 +379,14 @@ public class MenuFuncionario {
                 id = Integer.parseInt(entrada);
             } catch (NumberFormatException e) {
                 System.out.println("ID inválido. Digite um número.");
+                pausar(3);
                 continue;
             }
 
             Funcionario funcionario = funcionarioService.getFuncionario(id);
             if (funcionario == null) {
                 System.out.println("Funcionário não encontrado.");
+                pausar(3);
                 continue;
             }
 
@@ -301,6 +441,7 @@ public class MenuFuncionario {
                 break;
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
+                pausar(3);
             }
         }
 

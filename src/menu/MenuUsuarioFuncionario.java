@@ -11,6 +11,7 @@ import java.util.Scanner;
 import service.CargoService;
 import service.FuncionarioService;
 import static util.Modificar.limparConsole;
+import static util.Modificar.pausar;
 import static util.Modificar.quebrarPorPalavras;
 
 public class MenuUsuarioFuncionario {
@@ -53,6 +54,7 @@ public class MenuUsuarioFuncionario {
         Cargo cargo = obterCargoFuncionario(usuario);
         if (cargo == null || cargo.getNomeCargo() == null) {
             System.out.println("Acesso negado. Não foi possível identificar o cargo do funcionário.");
+            pausar(3);
             return;
         }
 
@@ -72,6 +74,7 @@ public class MenuUsuarioFuncionario {
             executarMenuAdministrativoFinanceiro();
         } else {
             System.out.println("Acesso negado. Seu cargo não possui acesso a este menu.");
+            pausar(3);
         }
     }
 
@@ -115,6 +118,7 @@ public class MenuUsuarioFuncionario {
 
             if (opcao == null) {
                 System.out.println("Opção inválida. Tente novamente.\n");
+                pausar(3);
                 continue;
             }
 
@@ -136,6 +140,7 @@ public class MenuUsuarioFuncionario {
 
             if (opcao == null) {
                 System.out.println("Opção inválida. Tente novamente.\n");
+                pausar(3);
                 continue;
             }
 
@@ -161,6 +166,7 @@ public class MenuUsuarioFuncionario {
 
             if (opcao == null) {
                 System.out.println("Opção inválida. Tente novamente.\n");
+                pausar(3);
                 continue;
             }
 
@@ -186,6 +192,7 @@ public class MenuUsuarioFuncionario {
 
             if (opcao == null) {
                 System.out.println("Opção inválida. Tente novamente.\n");
+                pausar(3);
                 continue;
             }
 
@@ -213,6 +220,7 @@ public class MenuUsuarioFuncionario {
 
             if (opcao == null) {
                 System.out.println("Opção inválida. Tente novamente.\n");
+                pausar(3);
                 continue;
             }
 
@@ -236,6 +244,7 @@ public class MenuUsuarioFuncionario {
 
             if (opcao == null) {
                 System.out.println("Opção inválida. Tente novamente.\n");
+                pausar(3);
                 continue;
             }
 

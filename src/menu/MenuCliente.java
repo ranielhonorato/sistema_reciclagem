@@ -25,6 +25,7 @@ import java.util.List;
 
 import static util.LeitorDadosUtil.sc;
 import static util.Modificar.limparConsole;
+import static util.Modificar.pausar;
 
 public class MenuCliente {
     public static Integer executar() {
@@ -53,6 +54,7 @@ public class MenuCliente {
             Integer resultado = executarAcao(converterOpcaoCliente(opcao));
             if (resultado == null) {
                 System.out.println("Opção inválida. Tente novamente.");
+                pausar(3);
             }
         }
     }
@@ -110,6 +112,7 @@ public class MenuCliente {
                     break;
                 } catch (IllegalArgumentException e) {
                     System.out.println(e.getMessage());
+                    pausar(3);
                 }
             }
 
@@ -125,6 +128,7 @@ public class MenuCliente {
                         break;
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
+                        pausar(3);
                     }
                 }
                 telefones.add(new Telefone(numeroTelefone));
@@ -143,6 +147,7 @@ public class MenuCliente {
                         break;
                     }
                     System.out.println("Opção inválida! Digite 1 ou 2.");
+                    pausar(3);
                     System.out.println("Digite 1 para cadastrar outro telefone ou 2 para continuar (ou sair): ");
                 }
                 if (!cadastrarOutroTelefone) break;
@@ -158,6 +163,7 @@ public class MenuCliente {
                     break;
                 } catch (IllegalArgumentException e) {
                     System.out.println(e.getMessage());
+                    pausar(3);
                 }
             }
 
@@ -171,6 +177,7 @@ public class MenuCliente {
                         break;
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
+                        pausar(3);
                     }
                 }
                 while (true) {
@@ -182,6 +189,7 @@ public class MenuCliente {
                         break;
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
+                        pausar(3);
                     }
                 }
             } else {
@@ -194,6 +202,7 @@ public class MenuCliente {
                         break;
                     } catch (IllegalArgumentException e) {
                         System.out.println(e.getMessage());
+                        pausar(3);
                     }
                 }
             }
@@ -209,6 +218,7 @@ public class MenuCliente {
                     break;
                 } catch (IllegalArgumentException e) {
                     System.out.println(e.getMessage());
+                    pausar(3);
                 }
             }
             String nomeBairro;
@@ -257,6 +267,7 @@ public class MenuCliente {
                 idProcurado = Integer.parseInt(entradaId);
             } catch (NumberFormatException e) {
                 System.out.println("ID inválido!");
+                pausar(3);
                 return escolhaMenu;
             }
 
@@ -269,6 +280,7 @@ public class MenuCliente {
                 System.out.println(pj);
             } else {
                 System.out.println("Cliente com ID " + idProcurado + " não encontrado!");
+                pausar(3);
             }
         }
 
@@ -291,6 +303,7 @@ public class MenuCliente {
                 deletarId = Integer.parseInt(entradaId);
             } catch (NumberFormatException e) {
                 System.out.println("ID inválido!");
+                pausar(3);
                 return escolhaMenu;
             }
             if (pessoaFisicaService.deletarPorId(deletarId) || pessoaJuridicaService.deletarPorId(deletarId)) {
@@ -298,6 +311,7 @@ public class MenuCliente {
                 pessoaJuridicaService.deletarPorId(deletarId);
             } else {
                 System.out.println("ID: " + deletarId + " não encontrado!");
+                pausar(3);
             }
         }
 
@@ -335,8 +349,10 @@ public class MenuCliente {
                         + StatusSolicitacaoRetirada.ABERTA + ".");
             } catch (NumberFormatException | DateTimeParseException erro) {
                 System.out.println("ID, quantidade ou data inválida: " + erro.getMessage());
+                pausar(3);
             } catch (IllegalArgumentException | IllegalStateException erro) {
                 System.out.println("Não foi possível abrir a solicitação: " + erro.getMessage());
+                pausar(3);
             }
         }
 
@@ -363,8 +379,10 @@ public class MenuCliente {
                 }
             } catch (NumberFormatException erro) {
                 System.out.println("ID de cliente inválido.");
+                pausar(3);
             } catch (IllegalArgumentException | IllegalStateException erro) {
                 System.out.println("Não foi possível consultar as solicitações: " + erro.getMessage());
+                pausar(3);
             }
         }
 

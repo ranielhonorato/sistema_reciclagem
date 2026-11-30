@@ -52,7 +52,7 @@ public class MenuLogin {
                 }
 
                 System.out.println("Opção inválida. Tente novamente.");
-                md.pausar(2);
+                md.pausar(3);
             }
 
             while (true) {
@@ -65,6 +65,7 @@ public class MenuLogin {
             
                 if (nomeUsuario.isEmpty()) {
                     System.out.println("O nome de usuário não pode ser vazio.");
+                    md.pausar(3);
                     continue;
                 }
                 if (nomeUsuario.equalsIgnoreCase("sair")) {
@@ -83,7 +84,7 @@ public class MenuLogin {
                             return adminService.getAdminPorNome(nomeUsuario);
                         } else {
                             System.out.println("Nome de usuário ou senha incorretos.");
-                            md.pausar(2);
+                            md.pausar(3);
                             md.limparConsole();
                             break;
                         }
@@ -93,7 +94,7 @@ public class MenuLogin {
                             return userService.getUsuarioPorNome(nomeUsuario);
                         } else {
                             System.out.println("Nome de usuário ou senha incorretos.");
-                            md.pausar(2);
+                            md.pausar(3);
                             md.limparConsole();
                             break;
                         }

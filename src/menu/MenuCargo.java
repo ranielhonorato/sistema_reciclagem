@@ -9,6 +9,7 @@ import service.CargoService;
 import util.ValidadorDadosUtil;
 import static util.Modificar.quebrarPorPalavras;
 import static util.Modificar.limparConsole;
+import static util.Modificar.pausar;
 
 public class MenuCargo {
 
@@ -23,6 +24,7 @@ public class MenuCargo {
             System.out.println("[1] - Cadastrar cargo");
             System.out.println("[2] - Editar cargo");
             System.out.println("[3] - Deletar cargo");
+            System.out.println("[4] - Visualizar todos os cargos");
             System.out.println("[0] - Voltar");
             System.out.println("==================================================");
             System.out.print("Informe o número ou nome da opção: ");
@@ -40,10 +42,38 @@ public class MenuCargo {
             } else if (opcao.equals("3") || opcao.equalsIgnoreCase("deletar")
                     || opcao.equalsIgnoreCase("excluir")) {
                 menuDeletarCargo();
+            } else if (opcao.equals("4") || opcao.equalsIgnoreCase("visualizar")
+                    || opcao.equalsIgnoreCase("listar")) {
+                menuVisualizarCargos(scanner);
             } else {
                 System.out.println("Opção inválida. Tente novamente.");
+                pausar(3);
             }
         }
+    }
+
+    private void menuVisualizarCargos(Scanner scanner) {
+        limparConsole();
+        System.out.println("==================================================");
+        System.out.println("                 Cargos cadastrados");
+        System.out.println("==================================================");
+
+        List<Cargo> cargos = new CargoService().listarTodosOsCargos();
+        if (cargos.isEmpty()) {
+            System.out.println("Não há cargos cadastrados.");
+        } else {
+            for (Cargo cargo : cargos) {
+                System.out.println("ID: " + cargo.getIdCargo());
+                System.out.println("Nome: " + cargo.getNomeCargo());
+                System.out.println("Salário: " + cargo.getValorSalario());
+                System.out.println("Descrição:");
+                quebrarPorPalavras(cargo.getDescricao(), 50);
+                System.out.println("==================================================");
+            }
+        }
+
+        System.out.print("Pressione Enter para voltar ao menu.");
+        scanner.nextLine();
     }
 
     public void menuCadastrarCargo() {
@@ -63,10 +93,12 @@ public class MenuCargo {
             }
             if (nome.isBlank()) {
                 System.out.println("O nome do cargo não pode ser vazio.");
+                pausar(3);
                 continue;
             }
             if (cargoService.getCargoPorNome(nome) != null) {
                 System.out.println("Já existe um cargo com esse nome.");
+                pausar(3);
                 continue;
             }
 
@@ -77,6 +109,7 @@ public class MenuCargo {
             }
             if (descricao.isBlank()) {
                 System.out.println("A descrição não pode ser vazia.");
+                pausar(3);
                 continue;
             }
 
@@ -126,6 +159,7 @@ public class MenuCargo {
             Cargo cargo = buscarCargo(cargoService, identificador);
             if (cargo == null) {
                 System.out.println("Cargo não encontrado.");
+                pausar(3);
                 continue;
             }
 
@@ -148,13 +182,16 @@ public class MenuCargo {
                 if (novoNome.equalsIgnoreCase("sair")) continue;
                 if (novoNome.isBlank()) {
                     System.out.println("O nome não pode ser vazio.");
+                    pausar(3);
                     continue;
                 }
                 if (cargoService.getCargoPorNome(novoNome) != null) {
                     System.out.println("Já existe um cargo com esse nome.");
+                    pausar(3);
                     continue;
                 }
                 editado = cargoService.editarNomeCargo(cargo.getIdCargo(), novoNome);
+
             } else if (opcao.equals("2") || opcao.equalsIgnoreCase("descricao")
                     || opcao.equalsIgnoreCase("descrição")) {
                 System.out.print("Nova descrição (ou 'sair'): ");
@@ -162,9 +199,11 @@ public class MenuCargo {
                 if (novaDescricao.equalsIgnoreCase("sair")) continue;
                 if (novaDescricao.isBlank()) {
                     System.out.println("A descrição não pode ser vazia.");
+                    pausar(3);
                     continue;
                 }
                 editado = cargoService.editarDescricaoCargo(cargo.getIdCargo(), novaDescricao);
+
             } else if (opcao.equals("3") || opcao.equalsIgnoreCase("salario")
                     || opcao.equalsIgnoreCase("salário")) {
                 Double novoSalario = lerSalario(scanner, validador);
@@ -172,6 +211,7 @@ public class MenuCargo {
                 editado = cargoService.editarSalarioCargo(cargo.getIdCargo(), novoSalario);
             } else {
                 System.out.println("Opção inválida.");
+                pausar(3);
                 continue;
             }
 
@@ -197,6 +237,7 @@ public class MenuCargo {
             Cargo cargo = buscarCargo(cargoService, identificador);
             if (cargo == null) {
                 System.out.println("Cargo não encontrado.");
+                pausar(3);
                 continue;
             }
 
@@ -235,8 +276,10 @@ public class MenuCargo {
                 return salario;
             } catch (NumberFormatException e) {
                 System.out.println("Salário inválido. Digite um número.");
+                pausar(3);
             } catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
+                pausar(3);
             }
         }
     }
@@ -279,6 +322,7 @@ public class MenuCargo {
             }
 
             System.out.println("Cargo não encontrado. Tente novamente.");
+            pausar(3);
         }
     }
 

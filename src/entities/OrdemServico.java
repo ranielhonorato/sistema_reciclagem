@@ -10,9 +10,9 @@ public class OrdemServico {
     private Integer idOs;
     private LocalDate dataAbertura;
     private LocalDate dataConclusao;
-    private TipoOs tipo; // coleta_cliente, recebimento_terceiro ou venda_material
+    private TipoOs tipo; 
     private StatusOs status;
-    private Pessoa envolvido; // Pode ser o Cliente (coleta), o Terceiro ou o Comprador
+    private Pessoa envolvido; 
     private List<Material> materiais;
 
     public OrdemServico(TipoOs tipo, Pessoa envolvido) {

@@ -1,17 +1,29 @@
 package menu;
-
 import entities.Admin;
 import entities.Usuario;
 
 public class MenuPrincipal {
-    public static void main(String[] args) {
+    public void executar() {
         MenuLogin menuLogin = new MenuLogin();
 
-        var usuario = menuLogin.executar();
-        if (usuario == null) {
-            System.out.println("Programa encerrado.");
-        }
+        while (true) {
+            Object usuarioAutenticado = menuLogin.executar();
 
-        
+            if (usuarioAutenticado == null) {
+                return;
+            }
+
+            if (usuarioAutenticado instanceof Admin) {
+                new MenuUsuarioAdministrador().executar();
+            } else if (usuarioAutenticado instanceof Usuario) {
+                new MenuUsuarioFuncionario().executar((Usuario) usuarioAutenticado);
+            } else {
+                System.out.println("Tipo de usuário não reconhecido.");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        new MenuPrincipal().executar();
     }
 }

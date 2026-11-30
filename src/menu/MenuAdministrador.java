@@ -33,7 +33,7 @@ public class MenuAdministrador {
             }
 
             if (opcao.equals("1") || opcao.equalsIgnoreCase("cadastrar")) {
-                MenuCadastrarAdministrador();
+                menuCadastrarAdministrador();
                 continue;
             }
             if (opcao.equals("2") || opcao.equalsIgnoreCase("editar")) {
@@ -182,7 +182,7 @@ public class MenuAdministrador {
         return adminService.getAdminPorNome(identificador);
     }
 
-    public void MenuCadastrarAdministrador() {
+    public void menuCadastrarAdministrador() {
         AdminService adminService = new AdminService();
         Scanner scanner = new Scanner(System.in);
 
@@ -244,6 +244,11 @@ public class MenuAdministrador {
                 }
             }
         }
+
+    }
+
+    public void MenuCadastrarAdministrador() {
+        menuCadastrarAdministrador();
     }
 
     public static void main(String[] args) {

@@ -65,16 +65,13 @@ public class MenuUsuarioAdministrador {
             case 1 -> new MenuCargo().executar();
             case 2 -> new MenuFuncionario().executar();
             case 3 -> new MenuAdministrador().executar();
-            case 4 -> {
-                while (MenuCliente.executar() != 0) {
-                }
-            }
+            case 4 -> MenuCliente.executar();
             case 5 -> MenuOperacoes.executar();
             default -> System.out.println("Opção sem ação definida.");
         }
     }
 
-    public static void main(String[] args) {
+    public void executar() {
         Scanner sc = new Scanner(System.in);
         while (true) {
             limparConsole();
@@ -93,5 +90,9 @@ public class MenuUsuarioAdministrador {
 
             executarOpcao(opcao);
         }
+    }
+
+    public static void main(String[] args) {
+        new MenuUsuarioAdministrador().executar();
     }
 }

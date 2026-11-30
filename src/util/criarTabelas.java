@@ -6,276 +6,325 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Scanner;
 
-
 public class criarTabelas {
     public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        String url = "jdbc:mysql://127.0.0.1:3306/teste?user=root";
+        Scanner scanner = new Scanner(System.in);
+        String urlBanco = "jdbc:mysql://127.0.0.1:3306/teste?user=root";
 
         System.out.print("Usuario: ");
-        String usuario = input.next();
+        String usuarioBanco = scanner.next();
 
         System.out.print("Senha: ");
-        String senha = input.next();
-            
-        String sqlCargo = "CREATE TABLE IF NOT EXISTS Cargo ("
-                + "idCargo INT AUTO_INCREMENT PRIMARY KEY, "
-                + "nomeCargo VARCHAR(100) NOT NULL, "
-                + "valorSalario DOUBLE NOT NULL, "
-                + "descricao TEXT NOT NULL"
-                + ")";
+        String senhaBanco = scanner.next();
 
-        String sqlEnderecoFuncionario = "CREATE TABLE IF NOT EXISTS EnderecoFuncionario ("
-                    + "idEndereco INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "logradouro TEXT NOT NULL, "
-                    + "numero TEXT NOT NULL, "
-                    + "complemento TEXT, "
-                    + "bairro TEXT NOT NULL, "
-                    + "cidade TEXT NOT NULL, "
-                    + "estado TEXT NOT NULL, "
-                    + "cep TEXT NOT NULL"
-                    + ")";
+        String sqlCriarTabelaCargo = "CREATE TABLE IF NOT EXISTS Cargo ("
+            + "idCargo INT AUTO_INCREMENT PRIMARY KEY, "
+            + "nomeCargo VARCHAR(100) NOT NULL, "
+            + "valorSalario DOUBLE NOT NULL, "
+            + "descricao TEXT NOT NULL"
+            + ")";
 
-        String sqlHorarios = "CREATE TABLE IF NOT EXISTS Horarios ("
-                    + "idHorarios INT PRIMARY KEY AUTO_INCREMENT, "
-                    + "entrada VARCHAR(5), "
-                    + "saidaAlmoco VARCHAR(5), "
-                    + "voltaAlmoco VARCHAR(5), "
-                    + "saida VARCHAR(5)"
-                    + ")";
+        String sqlCriarTabelaEnderecoFuncionario = "CREATE TABLE IF NOT EXISTS EnderecoFuncionario ("
+            + "idEndereco INT AUTO_INCREMENT PRIMARY KEY, "
+            + "logradouro TEXT NOT NULL, "
+            + "numero TEXT NOT NULL, "
+            + "complemento TEXT, "
+            + "bairro TEXT NOT NULL, "
+            + "cidade TEXT NOT NULL, "
+            + "estado TEXT NOT NULL, "
+            + "cep TEXT NOT NULL"
+            + ")";
 
-        String sqlFuncionario = "CREATE TABLE IF NOT EXISTS Funcionario ("
-                    + "idFuncionario INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "nomeCompleto VARCHAR(100) NOT NULL, "
-                    + "cpf VARCHAR(11) NOT NULL, "
-                    + "matricula VARCHAR(10) NOT NULL UNIQUE, "
-                    + "idEndereco INT NOT NULL, "
-                    + "idCargo INT NOT NULL, "
-                    + "CONSTRAINT fk_Funcionario_Cargo FOREIGN KEY (idCargo) REFERENCES Cargo(idCargo), "
-                    + "CONSTRAINT fk_Funcionario_EnderecoFuncionario FOREIGN KEY (idEndereco) REFERENCES EnderecoFuncionario(idEndereco)"
-                    + ")";
+        String sqlCriarTabelaHorarios = "CREATE TABLE IF NOT EXISTS Horarios ("
+            + "idHorarios INT PRIMARY KEY AUTO_INCREMENT, "
+            + "entrada VARCHAR(5), "
+            + "saidaAlmoco VARCHAR(5), "
+            + "voltaAlmoco VARCHAR(5), "
+            + "saida VARCHAR(5)"
+            + ")";
 
-        String sqlTelefoneFuncionario = "CREATE TABLE IF NOT EXISTS TelefoneFuncionario ("
-                    + "idTelefone INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "numeroTelefone VARCHAR(11) NOT NULL, "
-                    + "matricula VARCHAR(10) NOT NULL, "
-                    + "CONSTRAINT fkTelefoneFuncionario_Funcionario FOREIGN KEY (matricula) REFERENCES Funcionario(matricula)"
-                    + ")";
+        String sqlCriarTabelaFuncionario = "CREATE TABLE IF NOT EXISTS Funcionario ("
+            + "idFuncionario INT AUTO_INCREMENT PRIMARY KEY, "
+            + "nomeCompleto VARCHAR(100) NOT NULL, "
+            + "cpf VARCHAR(11) NOT NULL, "
+            + "matricula VARCHAR(10) NOT NULL UNIQUE, "
+            + "idEndereco INT NOT NULL, "
+            + "idCargo INT NOT NULL, "
+            + "CONSTRAINT fk_Funcionario_Cargo FOREIGN KEY (idCargo) REFERENCES Cargo(idCargo), "
+            + "CONSTRAINT fk_Funcionario_EnderecoFuncionario FOREIGN KEY (idEndereco) REFERENCES EnderecoFuncionario(idEndereco)"
+            + ")";
 
-        String sqlRegistrosDeHorarios = "CREATE TABLE IF NOT EXISTS RegistrosDeHorarios ("
-                    + "idRegistroHorario INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "idFuncionario INT NOT NULL, "
-                    + "idHorarios INT NOT NULL, "
-                    + "data VARCHAR(10) NOT NULL, "
-                    + "CONSTRAINT fk_RegistrosDeHorarios_Funcionario FOREIGN KEY (idFuncionario) REFERENCES Funcionario(idFuncionario), "
-                    + "CONSTRAINT fk_RegistrosDeHorarios_Horarios FOREIGN KEY (idHorarios) REFERENCES Horarios(idHorarios)"
-                    + ")";
+        String sqlCriarTabelaTelefoneFuncionario = "CREATE TABLE IF NOT EXISTS TelefoneFuncionario ("
+            + "idTelefone INT AUTO_INCREMENT PRIMARY KEY, "
+            + "numeroTelefone VARCHAR(11) NOT NULL, "
+            + "matricula VARCHAR(10) NOT NULL, "
+            + "CONSTRAINT fkTelefoneFuncionario_Funcionario FOREIGN KEY (matricula) REFERENCES Funcionario(matricula)"
+            + ")";
 
-        String sqlCliente = "CREATE TABLE IF NOT EXISTS tb_cliente ("
-                + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "nome VARCHAR(90), "
-                + "email VARCHAR(100)"
-                + ");";
+        String sqlCriarTabelaRegistrosDeHorarios = "CREATE TABLE IF NOT EXISTS RegistrosDeHorarios ("
+            + "idRegistroHorario INT AUTO_INCREMENT PRIMARY KEY, "
+            + "idFuncionario INT NOT NULL, "
+            + "idHorarios INT NOT NULL, "
+            + "data VARCHAR(10) NOT NULL, "
+            + "CONSTRAINT fk_RegistrosDeHorarios_Funcionario FOREIGN KEY (idFuncionario) REFERENCES Funcionario(idFuncionario), "
+            + "CONSTRAINT fk_RegistrosDeHorarios_Horarios FOREIGN KEY (idHorarios) REFERENCES Horarios(idHorarios)"
+            + ")";
 
-        String sqlPessoaJuridica = "CREATE TABLE IF NOT EXISTS tb_pessoa_juridica ("
-                + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "cnpj VARCHAR(14) NOT NULL, "
-                + "cliente_id INT NOT NULL, "
-                + "CONSTRAINT fk_pj_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE, "
-                + "CONSTRAINT cpnj_unico UNIQUE (cnpj)"
-                + ");";
+        String sqlCriarTabelaCliente = "CREATE TABLE IF NOT EXISTS tb_cliente ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "nome VARCHAR(90), "
+            + "email VARCHAR(100)"
+            + ");";
 
-        String sqlPessoaFisica = "CREATE TABLE IF NOT EXISTS tb_pessoa_fisica ("
-                + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "data_nascimento DATE NOT NULL, "
-                + "cpf VARCHAR(11) NOT NULL, "
-                + "cliente_id INT NOT NULL, "
-                + "CONSTRAINT fk_pf_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE, "
-                + "CONSTRAINT cpf_unico UNIQUE (cpf)"
-                + ");";
+        String sqlCriarTabelaPessoaJuridica = "CREATE TABLE IF NOT EXISTS tb_pessoa_juridica ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "cnpj VARCHAR(14) NOT NULL, "
+            + "cliente_id INT NOT NULL, "
+            + "CONSTRAINT fk_pj_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE, "
+            + "CONSTRAINT cpnj_unico UNIQUE (cnpj)"
+            + ");";
 
-        String sqlTelefone = "CREATE TABLE IF NOT EXISTS tb_telefone ("
-                + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "telefone VARCHAR(11), "
-                + "cliente_id INT NOT NULL, "
-                + "CONSTRAINT telefone_unico UNIQUE (telefone), "
-                + "CONSTRAINT fk_telefone_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE"
-                + ");";
+        String sqlCriarTabelaPessoaFisica = "CREATE TABLE IF NOT EXISTS tb_pessoa_fisica ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "data_nascimento DATE NOT NULL, "
+            + "cpf VARCHAR(11) NOT NULL, "
+            + "cliente_id INT NOT NULL, "
+            + "CONSTRAINT fk_pf_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE, "
+            + "CONSTRAINT cpf_unico UNIQUE (cpf)"
+            + ");";
 
-        String sqlEndereco = "CREATE TABLE IF NOT EXISTS tb_endereco ("
-                + "id INT AUTO_INCREMENT PRIMARY KEY, "
-                + "rua VARCHAR(90), "
-                + "bairro VARCHAR(90), "
-                + "cep VARCHAR(8), "
-                + "cliente_id INT NOT NULL, "
-                + "CONSTRAINT fk_endereco_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE"
-                + ");";
+        String sqlCriarTabelaTelefone = "CREATE TABLE IF NOT EXISTS tb_telefone ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "telefone VARCHAR(11), "
+            + "cliente_id INT NOT NULL, "
+            + "CONSTRAINT telefone_unico UNIQUE (telefone), "
+            + "CONSTRAINT fk_telefone_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE"
+            + ");";
 
-        String sqlUsuarios = "CREATE TABLE IF NOT EXISTS Usuarios ("
-                    + "idUsuario INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "idFuncionario INT NOT NULL, "
-                    + "usuario VARCHAR(100) NOT NULL UNIQUE, "
-                    + "senha TEXT NOT NULL, "
-                    + "CONSTRAINT fk_Usuarios_Funcionario FOREIGN KEY (idFuncionario) REFERENCES Funcionario(idFuncionario)"
-                    + ")";
+        String sqlCriarTabelaEndereco = "CREATE TABLE IF NOT EXISTS tb_endereco ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "rua VARCHAR(90), "
+            + "bairro VARCHAR(90), "
+            + "cep VARCHAR(8), "
+            + "cliente_id INT NOT NULL, "
+            + "CONSTRAINT fk_endereco_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id) ON DELETE CASCADE"
+            + ");";
 
-        String sqlAdmin = "CREATE TABLE IF NOT EXISTS Admin ("
-                    + "idAdmin INT AUTO_INCREMENT PRIMARY KEY, "
-                    + "usuario VARCHAR(100) NOT NULL UNIQUE, "
-                    + "senha TEXT NOT NULL)";
+        String sqlCriarTabelaUsuarios = "CREATE TABLE IF NOT EXISTS Usuarios ("
+            + "idUsuario INT AUTO_INCREMENT PRIMARY KEY, "
+            + "idFuncionario INT NOT NULL, "
+            + "usuario VARCHAR(100) NOT NULL UNIQUE, "
+            + "senha TEXT NOT NULL, "
+            + "CONSTRAINT fk_Usuarios_Funcionario FOREIGN KEY (idFuncionario) REFERENCES Funcionario(idFuncionario)"
+            + ")";
 
-        
-                    
-       
-String sql1 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Diretor Executivo (CEO)', 15000.00, " +
-    "'Responsável pela administração geral da empresa, tomando decisões estratégicas, supervisionando os gerentes e definindo os objetivos e metas da organização.')";
+        String sqlCriarTabelaOrdemServico = "CREATE TABLE IF NOT EXISTS tb_ordem_servico ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "cliente_id INT NOT NULL, "
+            + "tipo VARCHAR(30) NOT NULL, "
+            + "status VARCHAR(30) NOT NULL, "
+            + "data_abertura DATE NOT NULL, "
+            + "data_conclusao DATE NULL, "
+            + "CONSTRAINT fk_os_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id)"
+            + ");";
 
-String sql2 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Gerente Geral', 9000.00, " +
-    "'Coordena os setores da empresa, acompanha o desempenho dos funcionários, supervisiona as operações e garante que as atividades estejam funcionando corretamente.')";
+        String sqlCriarTabelaAdmin = "CREATE TABLE IF NOT EXISTS Admin ("
+            + "idAdmin INT AUTO_INCREMENT PRIMARY KEY, "
+            + "usuario VARCHAR(100) NOT NULL UNIQUE, "
+            + "senha TEXT NOT NULL)";
 
-String sql3 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Gerente de Recursos Humanos', 5000.00, " +
-    "'Responsável pela gestão de funcionários, contratação, demissão, organização de equipes, controle de pessoal e administração dos processos de RH.')";
+        String sqlCriarTabelaMaterial = "CREATE TABLE IF NOT EXISTS tb_material ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "tipo VARCHAR(60) NOT NULL, "
+            + "peso_kg DECIMAL(10, 2) NOT NULL, "
+            + "status VARCHAR(30) NOT NULL, "
+            + "ordem_servico_entrada_id INT NULL, "
+            + "ordem_servico_venda_id INT NULL, "
+            + "CONSTRAINT fk_material_os_entrada FOREIGN KEY (ordem_servico_entrada_id) REFERENCES tb_ordem_servico(id), "
+            + "CONSTRAINT fk_material_os_venda FOREIGN KEY (ordem_servico_venda_id) REFERENCES tb_ordem_servico(id)"
+            + ");";
 
-String sql4 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Assistente de RH', 2300.00, " +
-    "'Auxilia no cadastro de funcionários, organização de documentos, atualização de informações pessoais e controle de registros dos colaboradores.')";
+        String sqlCriarTabelaSolicitacaoRetirada = "CREATE TABLE IF NOT EXISTS tb_solicitacao_retirada ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "cliente_id INT NOT NULL, "
+            + "endereco_retirada VARCHAR(255) NOT NULL, "
+            + "data_retirada DATE NOT NULL, "
+            + "data_abertura DATE NOT NULL, "
+            + "status VARCHAR(30) NOT NULL, "
+            + "CONSTRAINT fk_solicitacao_cliente FOREIGN KEY (cliente_id) REFERENCES tb_cliente(id)"
+            + ");";
 
-String sql5 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Gerente Comercial', 6000.00, " +
-    "'Responsável por administrar o relacionamento com clientes, negociar contratos, buscar novos parceiros e supervisionar a prestação de serviços.')";
+        String sqlCriarTabelaMaterialSolicitado =
+            "CREATE TABLE IF NOT EXISTS tb_solicitacao_retirada_material ("
+            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+            + "solicitacao_id INT NOT NULL, "
+            + "tipo_material VARCHAR(60) NOT NULL, "
+            + "quantidade_kg DECIMAL(10, 2) NOT NULL, "
+            + "CONSTRAINT fk_solicitacao_mat FOREIGN KEY (solicitacao_id) REFERENCES tb_solicitacao_retirada(id) ON DELETE CASCADE"
+            + ");";
 
-String sql6 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Atendente / Assistente Comercial', 2500.00, " +
-    "'Realiza o atendimento aos clientes, cadastra novos clientes, recebe solicitações de coleta, esclarece dúvidas e acompanha pedidos de serviços.')";
+        String sqlInserirCargoDiretorExecutivo =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Diretor Executivo (CEO)', 15000.00, " +
+            "'Responsável pela administração geral da empresa, tomando decisões estratégicas, supervisionando os gerentes e definindo os objetivos e metas da organização.')";
 
-String sql7 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Analista de Serviços e Coletas', 3500.00, " +
-    "'Analisa as solicitações dos clientes, verifica a viabilidade dos serviços, organiza informações sobre as coletas e gera ordens de serviço para encaminhamento à equipe de logística.')";
+        String sqlInserirCargoGerenteGeral =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Gerente Geral', 9000.00, " +
+            "'Coordena os setores da empresa, acompanha o desempenho dos funcionários, supervisiona as operações e garante que as atividades estejam funcionando corretamente.')";
 
-String sql8 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Supervisor de Logística', 4500.00, " +
-    "'Organiza as rotas de coleta, distribui as ordens de serviço entre os motoristas, acompanha os prazos e supervisiona as atividades de transporte.')";
+        String sqlInserirCargoGerenteRecursosHumanos =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Gerente de Recursos Humanos', 5000.00, " +
+            "'Responsável pela gestão de funcionários, contratação, demissão, organização de equipes, controle de pessoal e administração dos processos de RH.')";
 
-String sql9 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Motorista de Coleta', 3000.00, " +
-    "'Conduz os veículos da empresa, realiza a coleta de materiais recicláveis nos endereços dos clientes e transporta os resíduos até a unidade de reciclagem.')";
+        String sqlInserirCargoAssistenteRecursosHumanos =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Assistente de RH', 2300.00, " +
+            "'Auxilia no cadastro de funcionários, organização de documentos, atualização de informações pessoais e controle de registros dos colaboradores.')";
 
-String sql10 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Ajudante de Coleta', 1800.00, " +
-    "'Auxilia os motoristas durante as coletas, realizando carregamento, descarregamento, organização e movimentação dos materiais recicláveis.')";
+        String sqlInserirCargoGerenteComercial =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Gerente Comercial', 6000.00, " +
+            "'Responsável por administrar o relacionamento com clientes, negociar contratos, buscar novos parceiros e supervisionar a prestação de serviços.')";
 
-String sql11 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Gerente de Operações', 6000.00, " +
-    "'Administra as atividades da unidade de reciclagem, supervisionando os funcionários, controlando a produtividade e garantindo o funcionamento das operações.')";
+        String sqlInserirCargoAssistenteComercial =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Atendente / Assistente Comercial', 2500.00, " +
+            "'Realiza o atendimento aos clientes, cadastra novos clientes, recebe solicitações de coleta, esclarece dúvidas e acompanha pedidos de serviços.')";
 
-String sql12 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Supervisor de Triagem', 3500.00, " +
-    "'Coordena os funcionários responsáveis pela separação dos materiais recicláveis, organiza as equipes e acompanha a qualidade da triagem.')";
+        String sqlInserirCargoAnalistaServicosColetas =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Analista de Serviços e Coletas', 3500.00, " +
+            "'Analisa as solicitações dos clientes, verifica a viabilidade dos serviços, organiza informações sobre as coletas e gera ordens de serviço para encaminhamento à equipe de logística.')";
 
-String sql13 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Operador de Máquinas', 2500.00, " +
-    "'Opera equipamentos utilizados no processamento dos materiais recicláveis, como prensas, trituradores e máquinas de compactação.')";
+        String sqlInserirCargoSupervisorLogistica =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Supervisor de Logística', 4500.00, " +
+            "'Organiza as rotas de coleta, distribui as ordens de serviço entre os motoristas, acompanha os prazos e supervisiona as atividades de transporte.')";
 
-String sql14 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Auxiliar de Triagem', 1650.00, " +
-    "'Realiza a separação manual dos materiais recicláveis, identificando e classificando papel, plástico, vidro, metais e outros resíduos.')";
+        String sqlInserirCargoMotoristaColeta =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Motorista de Coleta', 3000.00, " +
+            "'Conduz os veículos da empresa, realiza a coleta de materiais recicláveis nos endereços dos clientes e transporta os resíduos até a unidade de reciclagem.')";
 
-String sql15 =
-    "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
-    "('Assistente Administrativo e Financeiro', 3000.00, " +
-    "'Realiza atividades administrativas e financeiras, incluindo controle de pagamentos, recebimentos, emissão de documentos, organização de registros e apoio à gestão.')";
+        String sqlInserirCargoAjudanteColeta =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Ajudante de Coleta', 1800.00, " +
+            "'Auxilia os motoristas durante as coletas, realizando carregamento, descarregamento, organização e movimentação dos materiais recicláveis.')";
 
-        
-        try (Connection conexao = DriverManager.getConnection(url, usuario, senha);
-             Statement stmt = conexao.createStatement()) {
+        String sqlInserirCargoGerenteOperacoes =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Gerente de Operações', 6000.00, " +
+            "'Administra as atividades da unidade de reciclagem, supervisionando os funcionários, controlando a produtividade e garantindo o funcionamento das operações.')";
 
-            stmt.execute(sqlCargo);
+        String sqlInserirCargoSupervisorTriagem =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Supervisor de Triagem', 3500.00, " +
+            "'Coordena os funcionários responsáveis pela separação dos materiais recicláveis, organiza as equipes e acompanha a qualidade da triagem.')";
+
+        String sqlInserirCargoOperadorMaquinas =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Operador de Máquinas', 2500.00, " +
+            "'Opera equipamentos utilizados no processamento dos materiais recicláveis, como prensas, trituradores e máquinas de compactação.')";
+
+        String sqlInserirCargoAuxiliarTriagem =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Auxiliar de Triagem', 1650.00, " +
+            "'Realiza a separação manual dos materiais recicláveis, identificando e classificando papel, plástico, vidro, metais e outros resíduos.')";
+
+        String sqlInserirCargoAssistenteAdministrativoFinanceiro =
+            "INSERT INTO Cargo (nomeCargo, valorSalario, descricao) VALUES " +
+            "('Assistente Administrativo e Financeiro', 3000.00, " +
+            "'Realiza atividades administrativas e financeiras, incluindo controle de pagamentos, recebimentos, emissão de documentos, organização de registros e apoio à gestão.')";
+
+        String sqlCadastrarAdministradores = "INSERT INTO Admin (usuario, senha) VALUES ('Vinicius', 'Admin123'), ('Raniel', 'Admin123'), ('Felipe', 'Admin123')";
+
+        try (Connection conexao = DriverManager.getConnection(urlBanco, usuarioBanco, senhaBanco);
+                Statement comandoSql = conexao.createStatement()) {
+
+            comandoSql.execute(sqlCriarTabelaCargo);
             System.out.println("Tabela 'Cargo' criada com sucesso!");
 
-            stmt.execute(sqlEnderecoFuncionario);
-
+            comandoSql.execute(sqlCriarTabelaEnderecoFuncionario);
             System.out.println("Tabela 'EnderecoFuncionario' criada com sucesso!");
 
-            stmt.execute(sqlHorarios);
+            comandoSql.execute(sqlCriarTabelaHorarios);
             System.out.println("Tabela 'Horarios' criada com sucesso!");
 
-            stmt.execute(sqlFuncionario);
+            comandoSql.execute(sqlCriarTabelaFuncionario);
             System.out.println("Tabela 'Funcionario' criada com sucesso!");
 
-            stmt.execute(sqlTelefoneFuncionario);
+            comandoSql.execute(sqlCriarTabelaTelefoneFuncionario);
             System.out.println("Tabela 'TelefoneFuncionario' criada com sucesso!");
 
-            stmt.execute(sqlRegistrosDeHorarios);
+            comandoSql.execute(sqlCriarTabelaRegistrosDeHorarios);
             System.out.println("Tabela 'RegistrosDeHorarios' criada com sucesso!");
 
-            stmt.execute(sqlUsuarios);
+            comandoSql.execute(sqlCriarTabelaUsuarios);
             System.out.println("Tabela 'Usuarios' criada com sucesso!");
 
-            stmt.execute(sqlCliente);
+            comandoSql.execute(sqlCriarTabelaCliente);
             System.out.println("Tabela 'tb_cliente' criada com sucesso!");
-            
-            stmt.execute(sqlPessoaJuridica);
+
+            comandoSql.execute(sqlCriarTabelaOrdemServico);
+            System.out.println("Tabela 'tb_ordem_servico' criada com sucesso!");
+
+            comandoSql.execute(sqlCriarTabelaMaterial);
+            System.out.println("Tabela 'tb_material' criada com sucesso!");
+
+            comandoSql.execute(sqlCriarTabelaSolicitacaoRetirada);
+            System.out.println("Tabela 'tb_solicitacao_retirada' criada com sucesso!");
+
+            comandoSql.execute(sqlCriarTabelaMaterialSolicitado);
+            System.out.println("Tabela 'tb_solicitacao_retirada_material' criada com sucesso!");
+
+            comandoSql.execute(sqlCriarTabelaPessoaJuridica);
             System.out.println("Tabela 'tb_pessoa_juridica' criada com sucesso!");
 
-            stmt.execute(sqlPessoaFisica);
+            comandoSql.execute(sqlCriarTabelaPessoaFisica);
             System.out.println("Tabela 'tb_pessoa_fisica' criada com sucesso!");
 
-            stmt.execute(sqlTelefone);
+            comandoSql.execute(sqlCriarTabelaTelefone);
             System.out.println("Tabela 'tb_telefone' criada com sucesso!");
 
-            stmt.execute(sqlEndereco);
+            comandoSql.execute(sqlCriarTabelaEndereco);
             System.out.println("Tabela 'tb_endereco' criada com sucesso!");
 
-            stmt.execute(sqlAdmin);
+            comandoSql.execute(sqlCriarTabelaAdmin);
             System.out.println("Tabela 'Admin' criada com sucesso!");
 
-            boolean cargosVazios;
-            try (java.sql.ResultSet resultado = stmt.executeQuery("SELECT COUNT(*) FROM Cargo")) {
-                resultado.next();
-                cargosVazios = resultado.getInt(1) == 0;
+            boolean tabelaCargoVazia;
+            try (java.sql.ResultSet resultadoConsulta = comandoSql.executeQuery("SELECT COUNT(*) FROM Cargo")) {
+                resultadoConsulta.next();
+                tabelaCargoVazia = resultadoConsulta.getInt(1) == 0;
             }
 
-            if (cargosVazios) {
-            stmt.execute(sql1);
-            stmt.execute(sql2);
-            stmt.execute(sql3);
-            stmt.execute(sql4);
-            stmt.execute(sql5);
-            stmt.execute(sql6);
-            stmt.execute(sql7);
-            stmt.execute(sql8);
-            stmt.execute(sql9);
-            stmt.execute(sql10);
-            stmt.execute(sql11);
-            stmt.execute(sql12);
-            stmt.execute(sql13);
-            stmt.execute(sql14);
-            stmt.execute(sql15);
-            System.out.println("Cargos cadastrados com sucesso!");
-        }
+            if (tabelaCargoVazia) {
+                comandoSql.execute(sqlInserirCargoDiretorExecutivo);
+                comandoSql.execute(sqlInserirCargoGerenteGeral);
+                comandoSql.execute(sqlInserirCargoGerenteRecursosHumanos);
+                comandoSql.execute(sqlInserirCargoAssistenteRecursosHumanos);
+                comandoSql.execute(sqlInserirCargoGerenteComercial);
+                comandoSql.execute(sqlInserirCargoAssistenteComercial);
+                comandoSql.execute(sqlInserirCargoAnalistaServicosColetas);
+                comandoSql.execute(sqlInserirCargoSupervisorLogistica);
+                comandoSql.execute(sqlInserirCargoMotoristaColeta);
+                comandoSql.execute(sqlInserirCargoAjudanteColeta);
+                comandoSql.execute(sqlInserirCargoGerenteOperacoes);
+                comandoSql.execute(sqlInserirCargoSupervisorTriagem);
+                comandoSql.execute(sqlInserirCargoOperadorMaquinas);
+                comandoSql.execute(sqlInserirCargoAuxiliarTriagem);
+                comandoSql.execute(sqlInserirCargoAssistenteAdministrativoFinanceiro);
+                System.out.println("Cargos cadastrados com sucesso!");
+                comandoSql.execute(sqlCadastrarAdministradores);
+            }
 
         } catch (SQLException e) {
             System.err.println("Erro ao criar tabela: " + e.getMessage());
             e.printStackTrace();
         } finally {
-            input.close();
+            scanner.close();
         }
     }
 }

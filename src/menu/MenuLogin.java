@@ -3,19 +3,21 @@ import java.util.Scanner;
 import service.AdminService;
 import service.UsuarioService;
 import util.Modificar;
+import static util.Modificar.limparConsole;
 
 public class MenuLogin {
 
-    public void menu(){
+    public void exibirMenu(){
         System.out.println("==================================================");
-            System.out.println("                      LOGIN");
-            System.out.println("==================================================");
-            System.out.println("[1] - Administrador");
-            System.out.println("[2] - Funcionario");
-            System.out.println("[0] = Sair");
-            System.out.println("==================================================");
-            System.out.print("Opção: ");
+        System.out.println("                      LOGIN");
+        System.out.println("==================================================");
+        System.out.println("[1] - Administrador");
+        System.out.println("[2] - Funcionário");
+        System.out.println("[0] - Sair");
+        System.out.println("==================================================");
+        System.out.print("Informe o número ou nome da opção: ");
     }
+
     public Object executar() {
         UsuarioService userService = new UsuarioService();
         AdminService adminService = new AdminService();
@@ -27,25 +29,38 @@ public class MenuLogin {
 
         while (true) { 
             while (true) {
-                menu();
+                limparConsole();
+                exibirMenu();
                 op = sc.nextLine().trim();
 
-                if (op.equals("0")) {
+                if (op.equals("0") || op.equalsIgnoreCase("sair")
+                        || op.equalsIgnoreCase("voltar")) {
                     return null;
                 }
 
-                if (op.equals("1") || op.equals("2")) {
+                if (op.equals("1") || op.equalsIgnoreCase("administrador")
+                        || op.equalsIgnoreCase("admin")) {
+                    op = "1";
                     break;
-                } else {
-                    System.out.println("Escolha uma das três opções.");
-                    md.pausar(2);
-                    md.limparConsole();
                 }
+                if (op.equals("2") || op.equalsIgnoreCase("funcionario")
+                        || op.equalsIgnoreCase("funcionário")
+                        || op.equalsIgnoreCase("usuario")
+                        || op.equalsIgnoreCase("usuário")) {
+                    op = "2";
+                    break;
+                }
+
+                System.out.println("Opção inválida. Tente novamente.");
+                md.pausar(2);
             }
 
             while (true) {
-                System.out.println("==============================================");
-                System.out.print("Usuario: ");
+                limparConsole();
+                exibirMenu();
+                System.out.println();
+                System.out.println("==================================================");
+                System.out.print("Usuário (ou 'sair'): ");
                 nomeUsuario = sc.nextLine().trim();
             
                 if (nomeUsuario.isEmpty()) {
@@ -87,6 +102,11 @@ public class MenuLogin {
                     throw new AssertionError();
                 }
             }
+
         }
+    }
+
+    public static void main(String[] args) {
+        new MenuLogin().executar();
     }
 }

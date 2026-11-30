@@ -24,9 +24,66 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static util.LeitorDadosUtil.sc;
+import static util.Modificar.limparConsole;
 
 public class MenuCliente {
     public static Integer executar() {
+        while (true) {
+            limparConsole();
+            System.out.println("==================================================");
+            System.out.println("                 Menu de Clientes");
+            System.out.println("==================================================");
+            System.out.println("[1] - Cadastrar cliente pessoa física");
+            System.out.println("[2] - Cadastrar cliente pessoa jurídica");
+            System.out.println("[3] - Buscar cliente por ID");
+            System.out.println("[4] - Listar todos os clientes");
+            System.out.println("[5] - Deletar cliente");
+            System.out.println("[6] - Solicitar retirada de material");
+            System.out.println("[7] - Consultar solicitações e status");
+            System.out.println("[0] - Voltar");
+            System.out.println("==================================================");
+            System.out.print("Informe o número ou nome da opção: ");
+
+            String opcao = sc.nextLine().trim();
+            if (opcao.equals("0") || opcao.equalsIgnoreCase("voltar")
+                    || opcao.equalsIgnoreCase("sair")) {
+                return 0;
+            }
+
+            Integer resultado = executarAcao(converterOpcaoCliente(opcao));
+            if (resultado == null) {
+                System.out.println("Opção inválida. Tente novamente.");
+            }
+        }
+    }
+
+    private static Integer converterOpcaoCliente(String opcao) {
+        if (opcao.equalsIgnoreCase("cadastrar pessoa fisica")
+                || opcao.equalsIgnoreCase("cadastrar pessoa física")
+                || opcao.equalsIgnoreCase("fisica")
+                || opcao.equalsIgnoreCase("física")) return 1;
+        if (opcao.equalsIgnoreCase("cadastrar pessoa juridica")
+                || opcao.equalsIgnoreCase("cadastrar pessoa jurídica")
+                || opcao.equalsIgnoreCase("juridica")
+                || opcao.equalsIgnoreCase("jurídica")) return 2;
+        if (opcao.equalsIgnoreCase("buscar") || opcao.equalsIgnoreCase("buscar cliente")) return 3;
+        if (opcao.equalsIgnoreCase("listar") || opcao.equalsIgnoreCase("listar clientes")) return 4;
+        if (opcao.equalsIgnoreCase("deletar") || opcao.equalsIgnoreCase("excluir")) return 5;
+        if (opcao.equalsIgnoreCase("solicitar retirada")
+                || opcao.equalsIgnoreCase("retirada")) return 6;
+        if (opcao.equalsIgnoreCase("consultar") || opcao.equalsIgnoreCase("consultar solicitacoes")
+                || opcao.equalsIgnoreCase("consultar solicitações")) return 7;
+        try {
+            return Integer.parseInt(opcao);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Integer executarAcao(Integer escolhaMenu) {
+        if (escolhaMenu == null || escolhaMenu < 1 || escolhaMenu > 7) {
+            return null;
+        }
         TelefoneRepository telefoneRepository = new TelefoneRepository();
         EnderecoRepository enderecoRepository = new EnderecoRepository();
         PessoaFisicaRepository pessoaFisicaRepository = new PessoaFisicaRepository(telefoneRepository, enderecoRepository);
@@ -40,40 +97,6 @@ public class MenuCliente {
         String cpf = null;
         String cnpj = null;
         LocalDate dataNascimento = null;
-
-        int escolhaMenu;
-        int totalOpcoes = 7;
-        do {
-            System.out.println("\n========== MENU CLIENTE ==========");
-            System.out.println("1 - Cadastrar cliente pessoa física");
-            System.out.println("2 - Cadastrar cliente pessoa jurídica");
-            System.out.println("3 - Buscar cliente por ID");
-            System.out.println("4 - Listar todos os clientes");
-            System.out.println("5 - Deletar cliente");
-            System.out.println("6 - Solicitar retirada de material");
-            System.out.println("7 - Consultar solicitações e status");
-            System.out.println("0 - voltar (ou digite sair)");
-            String opcao = sc.nextLine();
-            if (opcao.trim().equalsIgnoreCase("sair")) {
-                return 0;
-            }
-            try {
-                escolhaMenu = Integer.parseInt(opcao);
-            } catch (NumberFormatException e) {
-                System.out.println("Opção inválida! Tente novamente.");
-                escolhaMenu = -1;
-                continue;
-            }
-
-            if (escolhaMenu > totalOpcoes) {
-                System.out.println("Opção inválida! Tente novamente.");
-            }
-
-            if (escolhaMenu == 0) {
-                return 0;
-            }
-
-        } while (escolhaMenu < 1 || escolhaMenu > totalOpcoes);
 
         if (escolhaMenu == 1 || escolhaMenu == 2) {
             System.out.println("\n========== INICIANDO CADASTRO DO CLIENTE ==========");
@@ -346,5 +369,9 @@ public class MenuCliente {
         }
 
         return escolhaMenu;
+    }
+
+    public static void main(String[] args) {
+        executar();
     }
 }

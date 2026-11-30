@@ -1,12 +1,14 @@
 package menu;
 
+import entities.Classificadores.StatusSolicitacaoRetirada;
 import entities.Material;
 import entities.MaterialSolicitado;
 import entities.OrdemServico;
 import entities.PessoaFisica;
-import entities.PessoaJuridica;
 import entities.SolicitacaoRetirada;
-import entities.Classificadores.StatusSolicitacaoRetirada;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 import repository.EnderecoRepository;
 import repository.PessoaFisicaRepository;
 import repository.PessoaJuridicaRepository;
@@ -15,14 +17,28 @@ import service.OperacoesReciclagemService;
 import service.PessoaFisicaService;
 import service.PessoaJuridicaService;
 import service.SolicitacaoRetiradaService;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import static util.Modificar.limparConsole;
 
 public class MenuOperacoes {
 
-    
+    private static int converterOpcao(String opcao) {
+        if (opcao.equals("0") || opcao.equalsIgnoreCase("voltar")
+                || opcao.equalsIgnoreCase("sair")) return 0;
+        if (opcao.equals("1") || opcao.toLowerCase().contains("abrir")) return 1;
+        if (opcao.equals("2") || opcao.equalsIgnoreCase("receber")
+                || opcao.toLowerCase().contains("terceiros")) return 2;
+        if (opcao.equals("3") || opcao.toLowerCase().contains("triagem")) return 3;
+        if (opcao.equals("4") || opcao.toLowerCase().contains("tratar")) return 4;
+        if (opcao.equals("5") || opcao.toLowerCase().contains("venda")) return 5;
+        if (opcao.equals("6") || opcao.toLowerCase().contains("listar solicitacoes")
+                || opcao.toLowerCase().contains("listar solicitações")) return 6;
+        if (opcao.equals("7") || opcao.toLowerCase().contains("atualizar status")) return 7;
+        try {
+            return Integer.parseInt(opcao);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
 
     public static void executar() {
         Scanner sc = new Scanner(System.in);
@@ -30,7 +46,6 @@ public class MenuOperacoes {
         SolicitacaoRetiradaService solicitacaoService = new SolicitacaoRetiradaService();
         List<Material> estoquetemporarioList = new ArrayList<>();
         
-        // Instanciando os serviços de clientes 
         TelefoneRepository telefoneRepo = new TelefoneRepository();
         EnderecoRepository enderecoRepo = new EnderecoRepository();
         PessoaFisicaService pfService = new PessoaFisicaService(new PessoaFisicaRepository(telefoneRepo, enderecoRepo));
@@ -41,21 +56,25 @@ public class MenuOperacoes {
         int escolhaMenu = -1;
 
         do {
-            System.out.println("\n========== MENU OPERAÇÕES (OS) ==========");
-            System.out.println("1 - Abrir OS de Coleta (Cliente)");
-            System.out.println("2 - Receber Material de Terceiros");
-            System.out.println("3 - Processar Triagem do Pátio");
-            System.out.println("4 - Tratar Materiais (Lavar/Prensar)");
-            System.out.println("5 - Gerar OS de Venda (Comprador)");
-            System.out.println("6 - Listar solicitações de retirada abertas");
-            System.out.println("7 - Atualizar status de solicitação de retirada");
-            System.out.println("0 - Voltar");
-            System.out.print("Escolha uma opção: ");
+            limparConsole();
+            System.out.println("==================================================");
+            System.out.println("               Menu de Operações");
+            System.out.println("==================================================");
+            System.out.println("[1] - Abrir OS de Coleta (Cliente)");
+            System.out.println("[2] - Receber Material de Terceiros");
+            System.out.println("[3] - Processar Triagem do Pátio");
+            System.out.println("[4] - Tratar Materiais (Lavar/Prensar)");
+            System.out.println("[5] - Gerar OS de Venda (Comprador)");
+            System.out.println("[6] - Listar solicitações de retirada abertas");
+            System.out.println("[7] - Atualizar status de solicitação de retirada");
+            System.out.println("[0] - Voltar");
+            System.out.println("==================================================");
+            System.out.print("Informe o número ou nome da opção: ");
             
             try {
-                escolhaMenu = Integer.parseInt(sc.nextLine());
+                escolhaMenu = converterOpcao(sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("Por favor, digite um número válido.");
+                System.out.println("Opção inválida. Tente novamente.");
                 continue;
             }
 
@@ -154,27 +173,7 @@ public class MenuOperacoes {
                     break;
 
                 case 6:
-                    try {
-                        List<SolicitacaoRetirada> solicitacoes = solicitacaoService.listarAbertas();
-                        if (solicitacoes.isEmpty()) {
-                            System.out.println("Não há solicitações de retirada abertas.");
-                        } else {
-                            for (SolicitacaoRetirada solicitacao : solicitacoes) {
-                                System.out.println("\nSolicitação #" + solicitacao.getId()
-                                        + " | Cliente: " + solicitacao.getClienteId()
-                                        + " | Status: " + solicitacao.getStatus());
-                                System.out.println("Abertura: " + solicitacao.getDataAbertura()
-                                        + " | Retirada desejada: " + solicitacao.getDataRetirada());
-                                System.out.println("Endereço: " + solicitacao.getEnderecoRetirada());
-                                for (MaterialSolicitado material : solicitacao.getMateriais()) {
-                                    System.out.println("- " + material.getTipo()
-                                            + ": " + material.getPesoKg() + " kg");
-                                }
-                            }
-                        }
-                    } catch (IllegalStateException erro) {
-                        System.out.println("Não foi possível listar as solicitações: " + erro.getMessage());
-                    }
+                    listarSolicitacoesAbertas(solicitacaoService);
                     break;
 
                 case 7:
@@ -229,5 +228,57 @@ public class MenuOperacoes {
             }
 
         } while (escolhaMenu != 0);
+    }
+
+    public static void menuConsultas() {
+        Scanner scanner = new Scanner(System.in);
+        SolicitacaoRetiradaService solicitacaoService = new SolicitacaoRetiradaService();
+
+        while (true) {
+            limparConsole();
+            System.out.println("==================================================");
+            System.out.println("            Consultas de Operações");
+            System.out.println("==================================================");
+            System.out.println("[1] - Listar solicitações de retirada abertas");
+            System.out.println("[0] - Voltar");
+            System.out.println("==================================================");
+            System.out.print("Informe o número ou nome da opção: ");
+
+            String opcao = scanner.nextLine().trim();
+            if (opcao.equals("0") || opcao.equalsIgnoreCase("voltar")
+                    || opcao.equalsIgnoreCase("sair")) {
+                return;
+            }
+            if (opcao.equals("1") || opcao.toLowerCase().contains("listar")) {
+                listarSolicitacoesAbertas(solicitacaoService);
+            } else {
+                System.out.println("Opção inválida. Tente novamente.");
+            }
+        }
+    }
+
+    private static void listarSolicitacoesAbertas(
+            SolicitacaoRetiradaService solicitacaoService) {
+        try {
+            List<SolicitacaoRetirada> solicitacoes = solicitacaoService.listarAbertas();
+            if (solicitacoes.isEmpty()) {
+                System.out.println("Não há solicitações de retirada abertas.");
+            } else {
+                for (SolicitacaoRetirada solicitacao : solicitacoes) {
+                    System.out.println("\nSolicitação #" + solicitacao.getId()
+                            + " | Cliente: " + solicitacao.getClienteId()
+                            + " | Status: " + solicitacao.getStatus());
+                    System.out.println("Abertura: " + solicitacao.getDataAbertura()
+                            + " | Retirada desejada: " + solicitacao.getDataRetirada());
+                    System.out.println("Endereço: " + solicitacao.getEnderecoRetirada());
+                    for (MaterialSolicitado material : solicitacao.getMateriais()) {
+                        System.out.println("- " + material.getTipo()
+                                + ": " + material.getPesoKg() + " kg");
+                    }
+                }
+            }
+        } catch (IllegalStateException erro) {
+            System.out.println("Não foi possível listar as solicitações: " + erro.getMessage());
+        }
     }
 }

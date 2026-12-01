@@ -1,23 +1,21 @@
 package menu;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.util.List;
-import java.util.Scanner;
-
 import conexao.ConexaoBanco;
 import entities.Cargo;
 import entities.EnderecoFuncionario;
 import entities.Funcionario;
 import entities.TelefoneFuncionario;
-import service.CargoService;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Scanner;
 import service.EnderecoFuncionarioService;
 import service.FuncionarioService;
 import service.TelefoneFuncionarioService;
-import util.ValidadorDadosUtil;
-
 import static util.Modificar.limparConsole;
 import static util.Modificar.pausar;
+import static util.Modificar.quebrarPorPalavras;
+import util.ValidadorDadosUtil;
 
 public class MenuFuncionario {
 
@@ -148,13 +146,16 @@ public class MenuFuncionario {
         System.out.println("Nome: " + funcionario.getNomeCompleto());
         System.out.println("CPF: " + funcionario.getCpf());
         System.out.println("Matrícula: " + funcionario.getMatricula());
-
+        System.out.println();
         Cargo cargo = funcionario.getCargo();
         System.out.println("Cargo: "
                 + (cargo == null ? "Não informado" : cargo.getNomeCargo()));
         if (cargo != null) {
             System.out.println("Salário: " + cargo.getValorSalario());
-            System.out.println("Descrição do cargo: " + cargo.getDescricao());
+            System.out.println();
+            System.out.println("Descrição do cargo: ");
+            quebrarPorPalavras(cargo.getDescricao(), 50);
+            System.out.println();
         }
 
         EnderecoFuncionario endereco = funcionario.getEnderecoFuncionario();
@@ -180,6 +181,8 @@ public class MenuFuncionario {
                 System.out.println("Telefone: " + telefone.getNumeroTelefone());
             }
         }
+        System.out.println("==================================================");
+
     }
 
     public void menuCadastrarFuncionario() {
@@ -187,7 +190,6 @@ public class MenuFuncionario {
         FuncionarioService funcionarioService = new FuncionarioService();
         EnderecoFuncionarioService enderecoService = new EnderecoFuncionarioService();
         TelefoneFuncionarioService telefoneService = new TelefoneFuncionarioService();
-        CargoService cargoService = new CargoService();
         MenuCargo menuCargo = new MenuCargo();
 
         while (true) {

@@ -52,7 +52,7 @@ public class MenuCargo {
         }
     }
 
-    private void menuVisualizarCargos(Scanner scanner) {
+    public void menuVisualizarCargos(Scanner scanner) {
         limparConsole();
         System.out.println("==================================================");
         System.out.println("                 Cargos cadastrados");

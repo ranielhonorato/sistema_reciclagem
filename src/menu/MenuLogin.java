@@ -1,9 +1,10 @@
 package menu;
-import java.util.Scanner;
+
 import service.AdminService;
 import service.UsuarioService;
 import util.Modificar;
 import static util.Modificar.limparConsole;
+import static util.LeitorDadosUtil.sc;
 
 public class MenuLogin {
 
@@ -21,7 +22,6 @@ public class MenuLogin {
     public Object executar() {
         UsuarioService userService = new UsuarioService();
         AdminService adminService = new AdminService();
-        Scanner sc = new Scanner(System.in);
         Modificar md = new Modificar();
 
         String nomeUsuario;

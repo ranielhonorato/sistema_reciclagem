@@ -1,22 +1,12 @@
 package util;
 
+import conexao.ConexaoBanco;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Scanner;
 
 public class criarTabelas {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        String urlBanco = "jdbc:mysql://127.0.0.1:3306/teste?user=root";
-
-        System.out.print("Usuario: ");
-        String usuarioBanco = scanner.next();
-
-        System.out.print("Senha: ");
-        String senhaBanco = scanner.next();
-
         String sqlCriarTabelaCargo = "CREATE TABLE IF NOT EXISTS Cargo ("
             + "idCargo INT AUTO_INCREMENT PRIMARY KEY, "
             + "nomeCargo VARCHAR(100) NOT NULL, "
@@ -240,7 +230,14 @@ public class criarTabelas {
 
         String sqlCadastrarAdministradores = "INSERT INTO Admin (usuario, senha) VALUES ('Vinicius', 'Admin123'), ('Raniel', 'Admin123'), ('Felipe', 'Admin123')";
 
-        try (Connection conexao = DriverManager.getConnection(urlBanco, usuarioBanco, senhaBanco);
+        try {
+            ConexaoBanco.inicializarConfiguracao();
+        } catch (IllegalStateException erro) {
+            System.err.println("Não foi possível configurar a conexão com o banco: " + erro.getMessage());
+            return;
+        }
+
+        try (Connection conexao = ConexaoBanco.obterConexao();
                 Statement comandoSql = conexao.createStatement()) {
 
             comandoSql.execute(sqlCriarTabelaCargo);
@@ -323,8 +320,8 @@ public class criarTabelas {
         } catch (SQLException e) {
             System.err.println("Erro ao criar tabela: " + e.getMessage());
             e.printStackTrace();
-        } finally {
-            scanner.close();
+        } catch (IllegalStateException erro) {
+            System.err.println("Erro ao criar tabela: " + erro.getMessage());
         }
     }
 }

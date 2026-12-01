@@ -1,4 +1,8 @@
 package menu;
+
+import static util.Modificar.pausar;
+
+import conexao.ConexaoBanco;
 import entities.Admin;
 import entities.Usuario;
 
@@ -24,6 +28,13 @@ public class MenuPrincipal {
     }
 
     public static void main(String[] args) {
+        try {
+            ConexaoBanco.inicializarConfiguracao();
+        } catch (IllegalStateException erro) {
+            System.err.println("Não foi possível iniciar o sistema: " + erro.getMessage());
+            return;
+        }
+        pausar(3);
         new MenuPrincipal().executar();
     }
 }

@@ -5,6 +5,7 @@ import static util.Modificar.pausar;
 import conexao.ConexaoBanco;
 import entities.Admin;
 import entities.Usuario;
+import util.criarTabelas;
 
 public class MenuPrincipal {
     public void executar() {
@@ -34,6 +35,12 @@ public class MenuPrincipal {
             System.err.println("Não foi possível iniciar o sistema: " + erro.getMessage());
             return;
         }
+
+        if (!criarTabelas.criar()) {
+            System.err.println("O sistema será encerrado porque não foi possível preparar o banco.");
+            return;
+        }
+
         pausar(3);
         new MenuPrincipal().executar();
     }

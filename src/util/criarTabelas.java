@@ -2,11 +2,13 @@ package util;
 
 import conexao.ConexaoBanco;
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
 public class criarTabelas {
-    public static void main(String[] args) {
+    public static boolean criar() {
         String sqlCriarTabelaCargo = "CREATE TABLE IF NOT EXISTS Cargo ("
             + "idCargo INT AUTO_INCREMENT PRIMARY KEY, "
             + "nomeCargo VARCHAR(100) NOT NULL, "
@@ -230,66 +232,44 @@ public class criarTabelas {
 
         String sqlCadastrarAdministradores = "INSERT INTO Admin (usuario, senha) VALUES ('Vinicius', 'Admin123'), ('Raniel', 'Admin123'), ('Felipe', 'Admin123')";
 
-        try {
-            ConexaoBanco.inicializarConfiguracao();
-        } catch (IllegalStateException erro) {
-            System.err.println("Não foi possível configurar a conexão com o banco: " + erro.getMessage());
-            return;
+        Connection conexao = ConexaoBanco.obterConexao();
+        if (conexao == null) {
+            System.err.println("Não foi possível conectar ao banco para criar as tabelas.");
+            return false;
         }
 
-        try (Connection conexao = ConexaoBanco.obterConexao();
-                Statement comandoSql = conexao.createStatement()) {
+        try (Connection conexaoBanco = conexao;
+                Statement comandoSql = conexaoBanco.createStatement()) {
+            String[] nomesTabelas = {
+                "Cargo", "EnderecoFuncionario", "Horarios", "Funcionario",
+                "TelefoneFuncionario", "RegistrosDeHorarios", "Usuarios",
+                "tb_cliente", "tb_ordem_servico", "tb_material",
+                "tb_solicitacao_retirada", "tb_solicitacao_retirada_material",
+                "tb_pessoa_juridica", "tb_pessoa_fisica", "tb_telefone",
+                "tb_endereco", "Admin"
+            };
+            String[] comandosCriacao = {
+                sqlCriarTabelaCargo, sqlCriarTabelaEnderecoFuncionario,
+                sqlCriarTabelaHorarios, sqlCriarTabelaFuncionario,
+                sqlCriarTabelaTelefoneFuncionario, sqlCriarTabelaRegistrosDeHorarios,
+                sqlCriarTabelaUsuarios, sqlCriarTabelaCliente, sqlCriarTabelaOrdemServico,
+                sqlCriarTabelaMaterial, sqlCriarTabelaSolicitacaoRetirada,
+                sqlCriarTabelaMaterialSolicitado, sqlCriarTabelaPessoaJuridica,
+                sqlCriarTabelaPessoaFisica, sqlCriarTabelaTelefone,
+                sqlCriarTabelaEndereco, sqlCriarTabelaAdmin
+            };
 
-            comandoSql.execute(sqlCriarTabelaCargo);
-            System.out.println("Tabela 'Cargo' criada com sucesso!");
+            boolean algumaTabelaCriada = false;
+            for (int i = 0; i < nomesTabelas.length; i++) {
+                if (!tabelaExiste(conexaoBanco, nomesTabelas[i])) {
+                    comandoSql.execute(comandosCriacao[i]);
+                    algumaTabelaCriada = true;
+                }
+            }
 
-            comandoSql.execute(sqlCriarTabelaEnderecoFuncionario);
-            System.out.println("Tabela 'EnderecoFuncionario' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaHorarios);
-            System.out.println("Tabela 'Horarios' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaFuncionario);
-            System.out.println("Tabela 'Funcionario' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaTelefoneFuncionario);
-            System.out.println("Tabela 'TelefoneFuncionario' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaRegistrosDeHorarios);
-            System.out.println("Tabela 'RegistrosDeHorarios' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaUsuarios);
-            System.out.println("Tabela 'Usuarios' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaCliente);
-            System.out.println("Tabela 'tb_cliente' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaOrdemServico);
-            System.out.println("Tabela 'tb_ordem_servico' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaMaterial);
-            System.out.println("Tabela 'tb_material' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaSolicitacaoRetirada);
-            System.out.println("Tabela 'tb_solicitacao_retirada' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaMaterialSolicitado);
-            System.out.println("Tabela 'tb_solicitacao_retirada_material' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaPessoaJuridica);
-            System.out.println("Tabela 'tb_pessoa_juridica' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaPessoaFisica);
-            System.out.println("Tabela 'tb_pessoa_fisica' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaTelefone);
-            System.out.println("Tabela 'tb_telefone' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaEndereco);
-            System.out.println("Tabela 'tb_endereco' criada com sucesso!");
-
-            comandoSql.execute(sqlCriarTabelaAdmin);
-            System.out.println("Tabela 'Admin' criada com sucesso!");
+            if (algumaTabelaCriada) {
+                System.out.println("Tabelas que não existiam foram criadas com sucesso.");
+            }
 
             boolean tabelaCargoVazia;
             try (java.sql.ResultSet resultadoConsulta = comandoSql.executeQuery("SELECT COUNT(*) FROM Cargo")) {
@@ -317,11 +297,40 @@ public class criarTabelas {
                 comandoSql.execute(sqlCadastrarAdministradores);
             }
 
+            return true;
         } catch (SQLException e) {
             System.err.println("Erro ao criar tabela: " + e.getMessage());
             e.printStackTrace();
+            return false;
         } catch (IllegalStateException erro) {
             System.err.println("Erro ao criar tabela: " + erro.getMessage());
+            return false;
         }
+    }
+
+    private static boolean tabelaExiste(Connection conexao, String nomeTabela) throws SQLException {
+        DatabaseMetaData dadosBanco = conexao.getMetaData();
+
+        try (ResultSet tabelas = dadosBanco.getTables(
+                conexao.getCatalog(), null, null, new String[] {"TABLE"})) {
+            while (tabelas.next()) {
+                if (tabelas.getString("TABLE_NAME").equalsIgnoreCase(nomeTabela)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public static void main(String[] args) {
+        try {
+            ConexaoBanco.inicializarConfiguracao();
+        } catch (IllegalStateException erro) {
+            System.err.println("Não foi possível configurar a conexão com o banco: " + erro.getMessage());
+            return;
+        }
+
+        criar();
     }
 }

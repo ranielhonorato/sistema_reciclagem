@@ -1,3 +1,3 @@
-db.url=
-db.user=
-db.password=
+db.url=jdbc:mysql://localhost:3306/db_sistema_reciclagem
+db.user=seu_usuario
+db.password=sua_senha

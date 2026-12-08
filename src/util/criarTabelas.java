@@ -3,6 +3,7 @@ package util;
 import conexao.ConexaoBanco;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -230,8 +231,6 @@ public class criarTabelas {
             "('Assistente Administrativo e Financeiro', 3000.00, " +
             "'Realiza atividades administrativas e financeiras, incluindo controle de pagamentos, recebimentos, emissão de documentos, organização de registros e apoio à gestão.')";
 
-        String sqlCadastrarAdministradores = "INSERT INTO Admin (usuario, senha) VALUES ('Vinicius', 'Admin123'), ('Raniel', 'Admin123'), ('Felipe', 'Admin123')";
-
         Connection conexao = ConexaoBanco.obterConexao();
         if (conexao == null) {
             System.err.println("Não foi possível conectar ao banco para criar as tabelas.");
@@ -294,8 +293,9 @@ public class criarTabelas {
                 comandoSql.execute(sqlInserirCargoAuxiliarTriagem);
                 comandoSql.execute(sqlInserirCargoAssistenteAdministrativoFinanceiro);
                 System.out.println("Cargos cadastrados com sucesso!");
-                comandoSql.execute(sqlCadastrarAdministradores);
             }
+
+            cadastrarAdministradorInicial(conexaoBanco);
 
             return true;
         } catch (SQLException e) {
@@ -305,6 +305,49 @@ public class criarTabelas {
         } catch (IllegalStateException erro) {
             System.err.println("Erro ao criar tabela: " + erro.getMessage());
             return false;
+        }
+    }
+
+    private static void cadastrarAdministradorInicial(Connection conexaoBanco) throws SQLException {
+        boolean tabelaAdminVazia;
+        try (Statement consulta = conexaoBanco.createStatement();
+                ResultSet resultado = consulta.executeQuery("SELECT COUNT(*) FROM Admin")) {
+            resultado.next();
+            tabelaAdminVazia = resultado.getInt(1) == 0;
+        }
+
+        if (!tabelaAdminVazia) {
+            return;
+        }
+
+        System.out.println("Nenhum administrador cadastrado. Cadastre o primeiro administrador:");
+
+        String usuario;
+        while (true) {
+            System.out.print("Usuário do administrador: ");
+            usuario = LeitorDadosUtil.sc.nextLine().trim();
+            if (!usuario.isBlank()) {
+                break;
+            }
+            System.out.println("O usuário não pode ser vazio.");
+        }
+
+        String senha;
+        while (true) {
+            System.out.print("Senha do administrador: ");
+            senha = LeitorDadosUtil.sc.nextLine().trim();
+            if (ValidadorDadosUtil.validarSenha(senha)) {
+                break;
+            }
+            System.out.println("A senha deve ter 8 caracteres, letra maiúscula, letra minúscula e número.");
+        }
+
+        String sql = "INSERT INTO Admin (usuario, senha) VALUES (?, ?)";
+        try (PreparedStatement stmt = conexaoBanco.prepareStatement(sql)) {
+            stmt.setString(1, usuario);
+            stmt.setString(2, senha);
+            stmt.executeUpdate();
+            System.out.println("Administrador inicial cadastrado com sucesso.");
         }
     }
 

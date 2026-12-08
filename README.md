@@ -2,6 +2,8 @@
 
 Sistema feito em Java (console) com banco de dados MySQL para ajudar na organização e controle das rotinas de uma empresa de reciclagem, desde o cadastro de clientes e funcionários até o acompanhamento de coletas, triagem e vendas de materiais.
 
+Projeto desenvolvido em equipe para as disciplinas de **Banco de Dados I** e **LPOO (Linguagem de Programação Orientada a Objetos)** do curso de Análise e Desenvolvimento de Sistemas (IFPE - Campus Garanhuns).
+
 ## Funcionalidades
 
 - **Login e controle de acesso:** autenticação de administradores e funcionários integrados ao banco, com menus liberados de acordo com o cargo (diretoria, RH, comercial, operacional e administrativo/financeiro).
